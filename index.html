@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Android Chrome / PWA 向けメタタグ -->
+  <meta name="theme-color" content="#f6faf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d110f" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="UE稼働チェック">
+  <title>Uber Eats 配達員用 - 毎日の持ち物・稼働前チェックリスト</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Material Symbols Rounded (Material Design 3 アイコン) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+
+  <script>
+    // Tailwind CSS カスタム設定（Uber Eats ブランドカラー #06C167 ＆ Material Design 3 テーマ）
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            ue: {
+              primary: '#06C167',
+              primaryHover: '#05a859',
+              primaryContainer: '#d6f7e6',
+              onPrimaryContainer: '#00391c',
+              darkPrimary: '#3ae38c',
+              darkPrimaryContainer: '#00522b',
+              darkOnPrimaryContainer: '#b5f8d2',
+              surface: '#f6faf8',
+              surfaceContainer: '#ebf3ee',
+              darkSurface: '#0d110f',
+              darkSurfaceContainer: '#171d1a',
+            }
+          },
+          animation: {
+            'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+          },
+          keyframes: {
+            pop: {
+              '0%': { transform: 'scale(0.92)' },
+              '100%': { transform: 'scale(1)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* スクロールバー非表示（タブバー・カテゴリチップ用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* タップ時のハイライト除去（Androidネイティブアプリ風の操作感） */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, textarea {
+      user-select: text;
+    }
+
+    /* Material Symbols の微調整 */
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .icon-outline {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* ボトムシートのアニメーション */
+    .sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* 100%達成時の紙吹雪アニメーション */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(180px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confettiFall 1.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-ue-surface dark:bg-ue-darkSurface text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- メインコンテナ（Android端末幅に最適化・PC表示時は中央配置） -->
+  <div class="w-full max-w-[480px] mx-auto min-h-screen flex flex-col relative bg-ue-surface dark:bg-ue-darkSurface shadow-none sm:shadow-2xl sm:border-x border-slate-200/60 dark:border-slate-800">
+
+    <!-- トップアプリバー (Sticky) -->
+    <header class="sticky top-0 z-20 bg-ue-surface/90 dark:bg-ue-darkSurface/90 backdrop-blur-md pt-3 pb-2 px-4 border-b border-slate-200/50 dark:border-slate-800/80">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-ue-primary text-white dark:bg-ue-darkPrimary dark:text-slate-950 flex items-center justify-center shadow-sm">
+            <span class="material-symbols-rounded text-2xl">delivery_dining</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-bold tracking-tight leading-tight">UE 稼働前チェック</h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-ue-primaryContainer text-ue-onPrimaryContainer dark:bg-ue-darkPrimaryContainer dark:text-ue-darkOnPrimaryContainer">CREW</span>
+            </div>
+            <p id="currentDateText" class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- ヘッダーアクションボタン群 -->
+        <div class="flex items-center gap-1">
+          <!-- 現金配達・お釣り準備メモボタン -->
+          <button id="cashMemoBtn" aria-label="お釣り準備メモ" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition active:scale-95" title="現金配達のお釣り確認">
+            <span class="material-symbols-rounded icon-outline text-[22px]">payments</span>
+          </button>
+          <!-- ホーム画面に追加（PWA案内）ボタン -->
+          <button id="pwaGuideBtn" aria-label="ホーム画面に追加" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition active:scale-95" title="ホーム画面に追加する方法">
+            <span class="material-symbols-rounded icon-outline text-[22px]">install_mobile</span>
+          </button>
+          <!-- ライト/ダークモード切替ボタン -->
+          <button id="themeToggleBtn" aria-label="テーマ切替" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition active:scale-95" title="ダークモード切替">
+            <span id="themeIcon" class="material-symbols-rounded icon-outline text-[22px]">dark_mode</span>
+          </button>
+          <!-- 設定・自動リセットメニューボタン -->
+          <button id="settingsBtn" aria-label="設定" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition active:scale-95" title="設定">
+            <span class="material-symbols-rounded icon-outline text-[22px]">tune</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 稼働スタイル別プリセットタブ（3タブ：基本・共通 / 原付・バイク稼働 / 雨天・悪天候稼働） -->
+      <nav id="sceneTabs" class="flex gap-2 overflow-x-auto no-scrollbar py-1.5" role="tablist" aria-label="稼働スタイル選択">
+        <!-- JSで動的にレンダリング -->
+      </nav>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="flex-1 px-4 pt-3 pb-28 space-y-4">
+
+      <!-- 進捗ステータスカード（Material Design 3 サーフェスコンテナ） -->
+      <section class="relative overflow-hidden rounded-3xl bg-ue-surfaceContainer dark:bg-ue-darkSurfaceContainer p-4 border border-emerald-500/15 transition-all">
+        <!-- 紙吹雪エフェクトコンテナ -->
+        <div id="confettiContainer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+        <div class="flex items-center justify-between mb-2">
+          <div class="pr-2">
+            <span id="progressSubtitle" class="text-xs font-bold text-emerald-700 dark:text-ue-darkPrimary uppercase tracking-wider">稼働ステータス</span>
+            <h2 id="progressTitle" class="text-base font-bold mt-0.5 text-slate-800 dark:text-slate-100">オンライン前の装備確認をしましょう</h2>
+          </div>
+          <div class="text-right shrink-0">
+            <span id="progressCount" class="text-2xl font-bold text-emerald-600 dark:text-ue-darkPrimary">0</span>
+            <span id="progressTotal" class="text-xs text-slate-500 dark:text-slate-400 font-medium">/ 0</span>
+          </div>
+        </div>
+
+        <!-- プログレスバー -->
+        <div class="w-full h-3 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-ue-primary dark:bg-ue-darkPrimary rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+
+        <!-- 100%達成時バナー -->
+        <div id="completionBanner" class="hidden mt-3 pt-2.5 border-t border-emerald-500/20 flex items-center gap-2 text-emerald-700 dark:text-ue-darkPrimary animate-pop">
+          <span class="material-symbols-rounded text-xl">verified</span>
+          <p class="text-sm font-bold">オンライン開始OK！安全運転で行ってらっしゃい 🛵</p>
+        </div>
+      </section>
+
+      <!-- リスト操作ツールバー（カテゴリチップフィルタ & 並び替えモード） -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="categoryFilterBar">
+          <!-- JSで動的にカテゴリチップを生成 -->
+        </div>
+
+        <button id="reorderModeBtn" class="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition active:scale-95">
+          <span class="material-symbols-rounded text-base">swap_vert</span>
+          <span id="reorderBtnText">並び替え</span>
+        </button>
+      </div>
+
+      <!-- 持ち物チェックリスト本体 -->
+      <div id="checklistContainer" class="space-y-2.5">
+        <!-- JSで持ち物カードをレンダリング -->
+      </div>
+
+      <!-- 空状態（アイテムが0件のとき） -->
+      <div id="emptyState" class="hidden py-12 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+          <span class="material-symbols-rounded text-3xl">inventory_2</span>
+        </div>
+        <p class="text-sm font-medium text-slate-600 dark:text-slate-300">該当するチェック項目がありません</p>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">右下の「＋ 持ち物追加」から登録できます</p>
+      </div>
+    </main>
+
+    <!-- 下部固定アクションバー（片手操作最適化：左下リセットボタン & 右下Extended FAB） -->
+    <div class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none">
+      <div class="max-w-[480px] mx-auto px-4 pb-5 pt-3 bg-gradient-to-t from-ue-surface via-ue-surface/95 to-transparent dark:from-ue-darkSurface dark:via-ue-darkSurface/95 flex items-center justify-between gap-3">
+        <!-- チェックをリセットボタン（左下） -->
+        <button id="resetAllBtn" class="pointer-events-auto flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm shadow-md border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 active:scale-95 transition">
+          <span class="material-symbols-rounded text-xl text-slate-500 dark:text-slate-400">restart_alt</span>
+          <span>リセット</span>
+        </button>
+
+        <!-- Material 3 Extended FAB（右下・親指で最も押しやすい位置） -->
+        <button id="addItemFab" class="pointer-events-auto flex items-center gap-2 px-5 py-4 rounded-2xl bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950 font-bold text-sm shadow-lg shadow-emerald-900/20 dark:shadow-black/40 hover:brightness-105 active:scale-95 transition">
+          <span class="material-symbols-rounded text-2xl">add</span>
+          <span>持ち物追加</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- スナックバー / トースト通知（Undo機能付き） -->
+    <div id="snackbar" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-sm pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+      <div class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 pointer-events-auto">
+        <span id="snackbarText" class="text-sm font-medium">メッセージ</span>
+        <button id="snackbarActionBtn" class="hidden text-sm font-bold text-ue-primary dark:text-emerald-700 px-2 py-1 rounded-lg hover:bg-white/10 dark:hover:bg-black/10 shrink-0">
+          元に戻す
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ボトムシート 1: 持ち物の追加・編集モーダル -->
+    <!-- ========================================== -->
+    <div id="itemModal" class="fixed inset-0 z-50 hidden">
+      <div id="itemModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
+      <div id="itemModalPanel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-8 shadow-2xl translate-y-full max-h-[90vh] overflow-y-auto">
+        <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
+
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="itemModalTitle" class="text-lg font-bold">持ち物を追加</h3>
+          <button id="closeItemModalBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <form id="itemForm" class="space-y-4">
+          <input type="hidden" id="editItemId">
+
+          <!-- 持ち物名入力 -->
+          <div>
+            <label for="itemNameInput" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">持ち物・確認項目名 <span class="text-rose-500">*</span></label>
+            <input type="text" id="itemNameInput" required placeholder="例：モバイルバッテリー、自賠責保険証..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-ue-primary dark:focus:border-ue-darkPrimary focus:bg-white dark:focus:bg-slate-900 outline-none text-base transition">
+          </div>
+
+          <!-- メモ・補足（任意） -->
+          <div>
+            <label for="itemNoteInput" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">一言メモ（任意）</label>
+            <input type="text" id="itemNoteInput" placeholder="例：100円玉×10枚目安、ケーブル断線チェック"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-ue-primary dark:focus:border-ue-darkPrimary focus:bg-white dark:focus:bg-slate-900 outline-none text-sm transition">
+          </div>
+
+          <!-- 必須アイテムフラグ -->
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+            <div>
+              <p class="text-xs font-bold">必須アイテムとして強調</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">忘れると稼働できない重要装備に「必須」バッジを表示</p>
+            </div>
+            <input type="checkbox" id="itemEssentialInput" class="w-5 h-5 accent-emerald-600 rounded">
+          </div>
+
+          <!-- カテゴリ選択 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">カテゴリ</label>
+            <div id="categorySelector" class="grid grid-cols-2 gap-2">
+              <!-- JSでカテゴリ選択ボタン生成 -->
+            </div>
+          </div>
+
+          <!-- 絵文字アイコン選択 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">アイコン絵文字</label>
+            <div id="iconSelector" class="grid grid-cols-6 gap-2">
+              <!-- JSで絵文字選択ボタン生成 -->
+            </div>
+          </div>
+
+          <!-- アクションボタン -->
+          <div class="pt-2 flex items-center gap-3">
+            <button type="button" id="deleteItemBtn" class="hidden px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-bold text-sm hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+              削除
+            </button>
+            <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950 font-bold text-base shadow-md hover:brightness-105 active:scale-98 transition">
+              保存する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ボトムシート 2: 現金配達・お釣り準備メモ -->
+    <!-- ========================================== -->
+    <div id="cashModal" class="fixed inset-0 z-50 hidden">
+      <div id="cashModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
+      <div id="cashModalPanel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-8 shadow-2xl translate-y-full max-h-[90vh] overflow-y-auto">
+        <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
+
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💴</span>
+            <h3 class="text-lg font-bold">現金配達 お釣り準備メモ</h3>
+          </div>
+          <button id="closeCashModalBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          現金対応をONにして稼働する際の、1万円札対応の推奨お釣り構成目安です。本日の準備金額も自動保存できます。
+        </p>
+
+        <!-- 推奨お釣りセット目安カード -->
+        <div class="p-3.5 rounded-2xl bg-ue-surfaceContainer dark:bg-ue-darkSurfaceContainer border border-emerald-500/20 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-700 dark:text-ue-darkPrimary">基本のお釣り目安（計 10,000円分）</span>
+            <span class="text-[11px] text-slate-500">1万円札対応用</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-800/90">
+              <p class="text-[11px] text-slate-500">千円札</p>
+              <p class="text-sm font-bold">6枚</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-800/90">
+              <p class="text-[11px] text-slate-500">500円玉</p>
+              <p class="text-sm font-bold">4枚</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-800/90">
+              <p class="text-[11px] text-slate-500">100円玉</p>
+              <p class="text-sm font-bold">15枚</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-800/90">
+              <p class="text-[11px] text-slate-500">50円玉</p>
+              <p class="text-sm font-bold">6枚</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-800/90">
+              <p class="text-[11px] text-slate-500">10円玉</p>
+              <p class="text-sm font-bold">15枚</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-800/90">
+              <p class="text-[11px] text-slate-500">5円・1円</p>
+              <p class="text-sm font-bold">5円×6 / 1円×20</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自由入力メモ（自動保存） -->
+        <div>
+          <label for="cashNoteTextarea" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">本日の準備金額・メモ（自動保存）</label>
+          <textarea id="cashNoteTextarea" rows="3" placeholder="例：本日の準備金 12,000円スタート。100円玉多めに補充済み。"
+            class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-ue-primary dark:focus:border-ue-darkPrimary outline-none text-sm transition"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ボトムシート 3: 設定 & テンプレート初期化 -->
+    <!-- ========================================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden">
+      <div id="settingsModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
+      <div id="settingsModalPanel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-8 shadow-2xl translate-y-full">
+        <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
+
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">アプリ設定</h3>
+          <button id="closeSettingsModalBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- 日付変更時の自動リセット設定 -->
+          <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+            <div class="pr-3">
+              <p class="font-bold text-sm">日付が変わったら自動リセット</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">翌日の稼働前にアプリを開いたとき、自動で未チェックに戻します</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="autoResetToggle" class="sr-only peer">
+              <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-ue-primary dark:peer-checked:bg-ue-darkPrimary"></div>
+            </label>
+          </div>
+
+          <!-- 現在のシーンのデフォルト復元 -->
+          <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+            <p class="font-bold text-sm">現在の稼働スタイルを初期リストに戻す</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-3">編集した項目をUber Eats配達員標準テンプレートに戻します</p>
+            <button id="restoreTemplateBtn" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold border border-slate-200 dark:border-slate-600 active:scale-98 transition">
+              標準テンプレートを復元する
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ボトムシート 4: Android PWA ホーム画面追加案内 -->
+    <!-- ========================================== -->
+    <div id="pwaModal" class="fixed inset-0 z-50 hidden">
+      <div id="pwaModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
+      <div id="pwaModalPanel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-8 shadow-2xl translate-y-full">
+        <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
+
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-rounded text-ue-primary dark:text-ue-darkPrimary">add_to_home_screen</span>
+            <h3 class="text-lg font-bold">Android ホーム画面に追加</h3>
+          </div>
+          <button id="closePwaModalBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
+          Uber Driverアプリの隣にショートカットを置いておくと、稼働前に1タップで忘れ物チェックができます。
+        </p>
+
+        <ol class="space-y-3 text-sm bg-slate-100 dark:bg-slate-800/80 p-4 rounded-2xl">
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Android Chrome右上のメニューアイコン（<strong>⋮</strong>）をタップします。</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span><strong>「ホーム画面に追加」</strong>（または「アプリをインストール」）を選択します。</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>確認画面で<strong>「追加」</strong>をタップするとホーム画面にアイコンが作成されます！</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    /**
+     * Uber Eats 配達員専用 稼働前チェックリスト
+     * LocalStorage状態永続化・稼働スタイル別テンプレート（3種）・日付自動リセット対応
+     */
+
+    // 1. マスターデータ定義（配達員特化カテゴリ・絵文字アイコン・稼働シーン）
+    const CATEGORIES = {
+      bag:     { id: 'bag',     label: '配達バッグ・梱包', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' },
+      power:   { id: 'power',   label: 'スマホ・電源',     color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
+      safety:  { id: 'safety',  label: '車両・安全装備',   color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
+      cash:    { id: 'cash',    label: '現金・身だしなみ', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' }
+    };
+
+    const AVAILABLE_EMOJIS = [
+      '🎒', '📦', '🧻', '🛍️', '📱', '🔋',
+      '🔌', '📲', '🪖', '🔑', '⛽', '🧤',
+      '💴', '🪙', '🪪', '🧥', '🥤', '☔'
+    ];
+
+    // 稼働スタイルタブ（自転車稼働なし・3タブ構成）
+    const SCENES = [
+      { id: 'common', label: '基本・共通',       icon: 'verified_user' },
+      { id: 'moto',   label: '原付・バイク稼働', icon: 'two_wheeler' },
+      { id: 'rain',   label: '雨天・悪天候稼働', icon: 'rainy' }
+    ];
+
+    // 稼働スタイル別 デフォルトチェックリスト項目
+    const DEFAULT_TEMPLATES = {
+      common: [
+        { id: 'c1', name: '配達用バッグ（ウバッグ）', note: '仕切り板・底板セット、内部清潔チェック', category: 'bag', icon: '🎒', essential: true, checked: false },
+        { id: 'c2', name: '緩衝材・サバイバルシート', note: '汁漏れ・傾き防止の隙間埋め用', category: 'bag', icon: '📦', essential: false, checked: false },
+        { id: 'c3', name: 'スマホ本体・充電ケーブル', note: '充電100%確認・Uber Driverアプリ起動確認', category: 'power', icon: '📱', essential: true, checked: false },
+        { id: 'c4', name: '大容量モバイルバッテリー', note: '残量満タン確認（10,000mAh以上推奨）', category: 'power', icon: '🔋', essential: true, checked: false },
+        { id: 'c5', name: '現金用お釣りケース（小銭・千円札）', note: '100円玉・500円玉・千円札の枚数確認', category: 'cash', icon: '💴', essential: false, checked: false },
+        { id: 'c6', name: 'アルコール除菌シート・タオル', note: '手指消毒・バッグ内の拭き取り・汗拭き用', category: 'bag', icon: '🧻', essential: false, checked: false },
+        { id: 'c7', name: '飲み物・軽食', note: '水分補給・稼働中のエネルギー補給用', category: 'cash', icon: '🥤', essential: false, checked: false }
+      ],
+      moto: [
+        { id: 'm1', name: 'ヘルメット・グローブ', note: 'あご紐の緩み・シールド視界クリア確認', category: 'safety', icon: '🪖', essential: true, checked: false },
+        { id: 'm2', name: '免許証・自賠責保険証', note: '携帯義務！不携帯は違反になります', category: 'safety', icon: '🪪', essential: true, checked: false },
+        { id: 'm3', name: 'スマホホルダー（防振対策）', note: 'ネジの緩み・カメラ故障防止ダンパー確認', category: 'power', icon: '📲', essential: true, checked: false },
+        { id: 'm4', name: '車両の鍵・スペアキー', note: 'インロック防止・予備キーを別ポケットへ', category: 'safety', icon: '🔑', essential: true, checked: false },
+        { id: 'm5', name: 'ガソリン残量チェック', note: '稼働前に満タン給油・タイヤ空気圧確認', category: 'safety', icon: '⛽', essential: true, checked: false }
+      ],
+      rain: [
+        { id: 'r1', name: 'レインウェア（上下セパレート）', note: '撥水スプレー済み・破れ・浸水チェック', category: 'safety', icon: '🧥', essential: true, checked: false },
+        { id: 'r2', name: 'バッグ用レインカバー', note: 'ウバッグ全体の浸水防止用', category: 'bag', icon: '☔', essential: true, checked: false },
+        { id: 'r3', name: '防水スマホケース・画面拭きタオル', note: '充電端子の水濡れ警告防止・マイクロファイバー', category: 'power', icon: '📱', essential: true, checked: false },
+        { id: 'r4', name: '防水ブーツ・替え靴下', note: '足元の冷え・浸水対策用', category: 'cash', icon: '🧦', essential: false, checked: false }
+      ]
+    };
+
+    // 2. アプリケーション状態管理
+    const STORAGE_KEY = 'ue_delivery_checklist_v2';
+
+    let appState = {
+      activeScene: 'common',
+      activeCategoryFilter: 'all',
+      isReorderMode: false,
+      darkMode: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+      autoResetOnNewDay: true,
+      lastOpenedDate: getTodayDateString(),
+      cashMemo: '',
+      itemsByScene: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES))
+    };
+
+    // Undo（元に戻す）用の一時バックアップ
+    let undoBackup = null;
+    let snackbarTimeout = null;
+    let wasCompletedBefore = false;
+
+    // 今日の日付文字列を取得 (YYYY-MM-DD)
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // ヘッダー用の日本語日付表示
+    function formatJapaneseDate() {
+      const now = new Date();
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${now.getMonth() + 1}月${now.getDate()}日 (${days[now.getDay()]})`;
+    }
+
+    // 3. LocalStorage 読み書き
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+
+          // 存在しないシーンIDになっていた場合の安全フォールバック
+          if (!SCENES.some(s => s.id === appState.activeScene)) {
+            appState.activeScene = 'common';
+          }
+
+          // 日付が変わった際の自動リセット判定
+          const today = getTodayDateString();
+          if (appState.autoResetOnNewDay && appState.lastOpenedDate !== today) {
+            Object.keys(appState.itemsByScene).forEach(sceneKey => {
+              if (Array.isArray(appState.itemsByScene[sceneKey])) {
+                appState.itemsByScene[sceneKey].forEach(item => {
+                  item.checked = false;
+                });
+              }
+            });
+            appState.lastOpenedDate = today;
+            saveState();
+            setTimeout(() => showSnackbar('新しい日になったため稼働前チェックをリセットしました'), 600);
+          } else {
+            appState.lastOpenedDate = today;
+            saveState();
+          }
+        }
+      } catch (e) {
+        console.error('データの読み込みに失敗しました:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('データの保存に失敗しました:', e);
+      }
+    }
+
+    // 4. テーマ（ライト/ダークモード）適用
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const themeIcon = document.getElementById('themeIcon');
+      if (appState.darkMode) {
+        htmlEl.classList.add('dark');
+        themeIcon.textContent = 'light_mode';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeIcon.textContent = 'dark_mode';
+      }
+    }
+
+    // 5. UIレンダリング関数群
+    function renderAll() {
+      document.getElementById('currentDateText').textContent = formatJapaneseDate();
+      document.getElementById('autoResetToggle').checked = appState.autoResetOnNewDay;
+      document.getElementById('cashNoteTextarea').value = appState.cashMemo || '';
+      applyTheme();
+      renderSceneTabs();
+      renderCategoryFilters();
+      renderChecklist();
+      updateProgress();
+    }
+
+    // 稼働スタイル別タブの描画
+    function renderSceneTabs() {
+      const container = document.getElementById('sceneTabs');
+      container.innerHTML = '';
+
+      SCENES.forEach(scene => {
+        const isActive = appState.activeScene === scene.id;
+        const btn = document.createElement('button');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive);
+        btn.className = `shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all active:scale-95 ${
+          isActive
+            ? 'bg-ue-primaryContainer dark:bg-ue-darkPrimaryContainer text-ue-onPrimaryContainer dark:text-ue-darkOnPrimaryContainer shadow-sm'
+            : 'bg-slate-200/60 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `
+          <span class="material-symbols-rounded text-[18px]">${scene.icon}</span>
+          <span>${scene.label}</span>
+        `;
+        btn.addEventListener('click', () => {
+          appState.activeScene = scene.id;
+          appState.activeCategoryFilter = 'all';
+          wasCompletedBefore = false;
+          saveState();
+          renderSceneTabs();
+          renderCategoryFilters();
+          renderChecklist();
+          updateProgress();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // カテゴリフィルタチップの描画
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilterBar');
+      container.innerHTML = '';
+
+      const filters = [{ id: 'all', label: 'すべて' }, ...Object.values(CATEGORIES)];
+      filters.forEach(cat => {
+        const isActive = appState.activeCategoryFilter === cat.id;
+        const chip = document.createElement('button');
+        chip.className = `shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 ${
+          isActive
+            ? 'bg-slate-900 text-white dark:bg-ue-darkPrimary dark:text-slate-950'
+            : 'bg-slate-200/50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400'
+        }`;
+        chip.textContent = cat.label;
+        chip.addEventListener('click', () => {
+          appState.activeCategoryFilter = cat.id;
+          renderCategoryFilters();
+          renderChecklist();
+        });
+        container.appendChild(chip);
+      });
+    }
+
+    // 持ち物リストの描画
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      const emptyState = document.getElementById('emptyState');
+      const items = appState.itemsByScene[appState.activeScene] || [];
+
+      const filteredItems = appState.activeCategoryFilter === 'all'
+        ? items
+        : items.filter(item => item.category === appState.activeCategoryFilter);
+
+      container.innerHTML = '';
+
+      if (filteredItems.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      filteredItems.forEach((item) => {
+        const catInfo = CATEGORIES[item.category] || CATEGORIES.bag;
+        const actualIndex = items.findIndex(i => i.id === item.id);
+
+        const card = document.createElement('div');
+        card.className = `group relative flex items-center gap-3 p-3.5 rounded-2xl border transition-all duration-200 ${
+          item.checked
+            ? 'bg-slate-100/80 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 opacity-75'
+            : 'bg-white dark:bg-slate-800/90 border-slate-200/80 dark:border-slate-700/80 shadow-xs'
+        }`;
+
+        // チェックボックス & メインタップ領域
+        const checkArea = document.createElement('button');
+        checkArea.type = 'button';
+        checkArea.className = 'flex-1 flex items-center gap-3 text-left min-w-0 py-0.5 active:scale-[0.99] transition-transform';
+        checkArea.innerHTML = `
+          <!-- Material 3 チェックボックス -->
+          <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+            item.checked
+              ? 'bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950'
+              : 'border-2 border-slate-300 dark:border-slate-600 bg-transparent'
+          }">
+            ${item.checked ? '<span class="material-symbols-rounded text-xl font-bold">check</span>' : ''}
+          </div>
+
+          <!-- 絵文字アイコンバッジ -->
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-xl ${
+            item.checked
+              ? 'bg-slate-200/70 dark:bg-slate-800 grayscale opacity-60'
+              : 'bg-ue-surfaceContainer dark:bg-slate-700/80'
+          }">
+            <span>${item.icon || '🎒'}</span>
+          </div>
+
+          <!-- テキスト情報 -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <p class="font-bold text-[15px] truncate ${
+                item.checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'
+              }">${escapeHtml(item.name)}</p>
+              ${item.essential && !item.checked ? '<span class="shrink-0 px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">必須</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${catInfo.color}">
+                ${catInfo.label}
+              </span>
+              ${item.note ? `<span class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.note)}</span>` : ''}
+            </div>
+          </div>
+        `;
+
+        checkArea.addEventListener('click', () => {
+          toggleItemCheck(item.id);
+        });
+
+        card.appendChild(checkArea);
+
+        // 右側アクション：並び替えモード時は上下移動ボタン、通常時は編集ボタン
+        if (appState.isReorderMode) {
+          const reorderControls = document.createElement('div');
+          reorderControls.className = 'flex items-center gap-1 shrink-0';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.disabled = actualIndex === 0;
+          upBtn.className = 'p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 disabled:opacity-30 active:scale-90';
+          upBtn.innerHTML = '<span class="material-symbols-rounded text-xl">keyboard_arrow_up</span>';
+          upBtn.addEventListener('click', () => moveItem(actualIndex, -1));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.disabled = actualIndex === items.length - 1;
+          downBtn.className = 'p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 disabled:opacity-30 active:scale-90';
+          downBtn.innerHTML = '<span class="material-symbols-rounded text-xl">keyboard_arrow_down</span>';
+          downBtn.addEventListener('click', () => moveItem(actualIndex, 1));
+
+          reorderControls.appendChild(upBtn);
+          reorderControls.appendChild(downBtn);
+          card.appendChild(reorderControls);
+        } else {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.setAttribute('aria-label', `${item.name}を編集`);
+          editBtn.className = 'p-2.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 shrink-0 active:scale-90 transition';
+          editBtn.innerHTML = '<span class="material-symbols-rounded icon-outline text-xl">edit</span>';
+          editBtn.addEventListener('click', () => openItemModal(item));
+          card.appendChild(editBtn);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    // 進捗バーと稼働ステータスメッセージの更新
+    function updateProgress() {
+      const items = appState.itemsByScene[appState.activeScene] || [];
+      const total = items.length;
+      const checkedCount = items.filter(i => i.checked).length;
+      const percentage = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
+
+      document.getElementById('progressCount').textContent = checkedCount;
+      document.getElementById('progressTotal').textContent = `/ ${total}`;
+      document.getElementById('progressBar').style.width = `${percentage}%`;
+
+      const titleEl = document.getElementById('progressTitle');
+      const subtitleEl = document.getElementById('progressSubtitle');
+      const bannerEl = document.getElementById('completionBanner');
+
+      if (total > 0 && checkedCount === total) {
+        subtitleEl.textContent = '稼働準備完了！ (100%)';
+        titleEl.textContent = '全装備チェック完了！いつでもオンラインOK';
+        bannerEl.classList.remove('hidden');
+
+        if (!wasCompletedBefore) {
+          triggerCelebration();
+          wasCompletedBefore = true;
+        }
+      } else {
+        wasCompletedBefore = false;
+        bannerEl.classList.add('hidden');
+
+        if (total === 0) {
+          subtitleEl.textContent = 'リストが空です';
+          titleEl.textContent = '持ち物を登録しましょう';
+        } else if (checkedCount === 0) {
+          subtitleEl.textContent = `稼働前チェック (${percentage}%)`;
+          titleEl.textContent = '出発前の装備確認を始めましょう';
+        } else {
+          subtitleEl.textContent = `稼働前チェック (${percentage}%)`;
+          titleEl.textContent = `あと ${total - checkedCount} 項目で稼働準備完了！`;
+        }
+      }
+    }
+
+    // 達成時の紙吹雪アニメーション & バイブレーション（Android対応）
+    function triggerCelebration() {
+      if (navigator.vibrate) {
+        navigator.vibrate([40, 60, 80]);
+      }
+      const container = document.getElementById('confettiContainer');
+      container.innerHTML = '';
+      const colors = ['#06C167', '#10b981', '#34d399', '#fbbf24', '#38bdf8'];
+
+      for (let i = 0; i < 24; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.3}s`;
+        container.appendChild(piece);
+      }
+      setTimeout(() => { container.innerHTML = ''; }, 2000);
+    }
+
+    // 6. インタラクション（チェック・並び替え・リセット）
+    function toggleItemCheck(itemId) {
+      const items = appState.itemsByScene[appState.activeScene];
+      const target = items.find(i => i.id === itemId);
+      if (target) {
+        target.checked = !target.checked;
+        if (target.checked && navigator.vibrate) {
+          navigator.vibrate(15);
+        }
+        saveState();
+        renderChecklist();
+        updateProgress();
+      }
+    }
+
+    function moveItem(index, direction) {
+      const items = appState.itemsByScene[appState.activeScene];
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= items.length) return;
+
+      const temp = items[index];
+      items[index] = items[newIndex];
+      items[newIndex] = temp;
+
+      saveState();
+      renderChecklist();
+    }
+
+    function resetAllChecks() {
+      const items = appState.itemsByScene[appState.activeScene];
+      const hasAnyChecked = items.some(i => i.checked);
+      if (!hasAnyChecked) {
+        showSnackbar('すでにすべて未チェックの状態です');
+        return;
+      }
+
+      // Undo用に現在の状態を保存
+      undoBackup = {
+        scene: appState.activeScene,
+        items: JSON.parse(JSON.stringify(items))
+      };
+
+      items.forEach(item => { item.checked = false; });
+      wasCompletedBefore = false;
+      saveState();
+      renderChecklist();
+      updateProgress();
+
+      showSnackbar('すべてのチェックをリセットしました', () => {
+        if (undoBackup && undoBackup.scene === appState.activeScene) {
+          appState.itemsByScene[appState.activeScene] = undoBackup.items;
+          saveState();
+          renderChecklist();
+          updateProgress();
+          undoBackup = null;
+        }
+      });
+    }
+
+    // 7. ボトムシートモーダル制御
+    let selectedModalCategory = 'bag';
+    let selectedModalEmoji = '🎒';
+
+    function openSheet(modalId, backdropId, panelId) {
+      const modal = document.getElementById(modalId);
+      const backdrop = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
+
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeSheet(modalId, backdropId, panelId) {
+      const modal = document.getElementById(modalId);
+      const backdrop = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 280);
+    }
+
+    function openItemModal(item = null) {
+      const titleEl = document.getElementById('itemModalTitle');
+      const idInput = document.getElementById('editItemId');
+      const nameInput = document.getElementById('itemNameInput');
+      const noteInput = document.getElementById('itemNoteInput');
+      const essentialInput = document.getElementById('itemEssentialInput');
+      const deleteBtn = document.getElementById('deleteItemBtn');
+
+      if (item) {
+        titleEl.textContent = '持ち物を編集';
+        idInput.value = item.id;
+        nameInput.value = item.name;
+        noteInput.value = item.note || '';
+        essentialInput.checked = !!item.essential;
+        selectedModalCategory = item.category || 'bag';
+        selectedModalEmoji = item.icon || '🎒';
+        deleteBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = '持ち物を追加';
+        idInput.value = '';
+        nameInput.value = '';
+        noteInput.value = '';
+        essentialInput.checked = false;
+        selectedModalCategory = 'bag';
+        selectedModalEmoji = '🎒';
+        deleteBtn.classList.add('hidden');
+      }
+
+      renderModalSelectors();
+      openSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel');
+      setTimeout(() => nameInput.focus(), 300);
+    }
+
+    function renderModalSelectors() {
+      // カテゴリ選択肢
+      const catContainer = document.getElementById('categorySelector');
+      catContainer.innerHTML = '';
+      Object.values(CATEGORIES).forEach(cat => {
+        const isSelected = selectedModalCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2.5 px-3 rounded-xl text-xs font-bold border-2 transition ${
+          isSelected
+            ? 'border-ue-primary dark:border-ue-darkPrimary bg-ue-primaryContainer/50 dark:bg-ue-darkPrimaryContainer/50 text-ue-onPrimaryContainer dark:text-ue-darkOnPrimaryContainer'
+            : 'border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+        }`;
+        btn.textContent = cat.label;
+        btn.addEventListener('click', () => {
+          selectedModalCategory = cat.id;
+          renderModalSelectors();
+        });
+        catContainer.appendChild(btn);
+      });
+
+      // 絵文字アイコン選択肢
+      const iconContainer = document.getElementById('iconSelector');
+      iconContainer.innerHTML = '';
+      AVAILABLE_EMOJIS.forEach(emoji => {
+        const isSelected = selectedModalEmoji === emoji;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-11 rounded-xl flex items-center justify-center text-xl border-2 transition ${
+          isSelected
+            ? 'border-ue-primary dark:border-ue-darkPrimary bg-ue-primaryContainer dark:bg-ue-darkPrimaryContainer'
+            : 'border-transparent bg-slate-100 dark:bg-slate-800'
+        }`;
+        btn.textContent = emoji;
+        btn.addEventListener('click', () => {
+          selectedModalEmoji = emoji;
+          renderModalSelectors();
+        });
+        iconContainer.appendChild(btn);
+      });
+    }
+
+    // 8. スナックバー通知（alertの代替）
+    function showSnackbar(message, undoCallback = null) {
+      const snackbar = document.getElementById('snackbar');
+      const textEl = document.getElementById('snackbarText');
+      const actionBtn = document.getElementById('snackbarActionBtn');
+
+      textEl.textContent = message;
+
+      if (undoCallback) {
+        actionBtn.classList.remove('hidden');
+        actionBtn.onclick = () => {
+          undoCallback();
+          hideSnackbar();
+        };
+      } else {
+        actionBtn.classList.add('hidden');
+      }
+
+      snackbar.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+
+      clearTimeout(snackbarTimeout);
+      snackbarTimeout = setTimeout(hideSnackbar, 4000);
+    }
+
+    function hideSnackbar() {
+      const snackbar = document.getElementById('snackbar');
+      snackbar.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+    }
+
+    // HTMLエスケープ処理（XSS対策）
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 9. イベントリスナー初期化
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      // テーマ切替
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        appState.darkMode = !appState.darkMode;
+        saveState();
+        applyTheme();
+      });
+
+      // 並び替えモード切替
+      document.getElementById('reorderModeBtn').addEventListener('click', () => {
+        appState.isReorderMode = !appState.isReorderMode;
+        const btn = document.getElementById('reorderModeBtn');
+        const btnText = document.getElementById('reorderBtnText');
+        if (appState.isReorderMode) {
+          btn.classList.add('bg-ue-primary', 'text-white', 'dark:bg-ue-darkPrimary', 'dark:text-slate-950');
+          btnText.textContent = '完了';
+        } else {
+          btn.classList.remove('bg-ue-primary', 'text-white', 'dark:bg-ue-darkPrimary', 'dark:text-slate-950');
+          btnText.textContent = '並び替え';
+        }
+        renderChecklist();
+      });
+
+      // リセットボタン
+      document.getElementById('resetAllBtn').addEventListener('click', resetAllChecks);
+
+      // FAB（持ち物追加ボタン）
+      document.getElementById('addItemFab').addEventListener('click', () => openItemModal());
+
+      // 持ち物フォーム保存
+      document.getElementById('itemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editItemId').value;
+        const name = document.getElementById('itemNameInput').value.trim();
+        const note = document.getElementById('itemNoteInput').value.trim();
+        const essential = document.getElementById('itemEssentialInput').checked;
+
+        if (!name) return;
+
+        const items = appState.itemsByScene[appState.activeScene];
+
+        if (id) {
+          // 既存アイテムの更新
+          const target = items.find(i => i.id === id);
+          if (target) {
+            target.name = name;
+            target.note = note;
+            target.essential = essential;
+            target.category = selectedModalCategory;
+            target.icon = selectedModalEmoji;
+          }
+          showSnackbar('持ち物を更新しました');
+        } else {
+          // 新規アイテム追加
+          items.push({
+            id: 'item_' + Date.now(),
+            name,
+            note,
+            essential,
+            category: selectedModalCategory,
+            icon: selectedModalEmoji,
+            checked: false
+          });
+          showSnackbar(`「${name}」を追加しました`);
+        }
+
+        saveState();
+        renderChecklist();
+        updateProgress();
+        closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel');
+      });
+
+      // 持ち物削除ボタン
+      document.getElementById('deleteItemBtn').addEventListener('click', () => {
+        const id = document.getElementById('editItemId').value;
+        if (!id) return;
+
+        const items = appState.itemsByScene[appState.activeScene];
+        const deletedIndex = items.findIndex(i => i.id === id);
+        if (deletedIndex === -1) return;
+
+        const deletedItem = items[deletedIndex];
+        items.splice(deletedIndex, 1);
+
+        saveState();
+        renderChecklist();
+        updateProgress();
+        closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel');
+
+        showSnackbar(`「${deletedItem.name}」を削除しました`, () => {
+          items.splice(deletedIndex, 0, deletedItem);
+          saveState();
+          renderChecklist();
+          updateProgress();
+        });
+      });
+
+      // モーダル閉じる系イベント
+      document.getElementById('closeItemModalBtn').addEventListener('click', () => closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel'));
+      document.getElementById('itemModalBackdrop').addEventListener('click', () => closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel'));
+
+      document.getElementById('settingsBtn').addEventListener('click', () => openSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', () => closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
+      document.getElementById('settingsModalBackdrop').addEventListener('click', () => closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
+
+      document.getElementById('pwaGuideBtn').addEventListener('click', () => openSheet('pwaModal', 'pwaModalBackdrop', 'pwaModalPanel'));
+      document.getElementById('closePwaModalBtn').addEventListener('click', () => closeSheet('pwaModal', 'pwaModalBackdrop', 'pwaModalPanel'));
+      document.getElementById('pwaModalBackdrop').addEventListener('click', () => closeSheet('pwaModal', 'pwaModalBackdrop', 'pwaModalPanel'));
+
+      // お釣り準備メモモーダル
+      document.getElementById('cashMemoBtn').addEventListener('click', () => openSheet('cashModal', 'cashModalBackdrop', 'cashModalPanel'));
+      document.getElementById('closeCashModalBtn').addEventListener('click', () => closeSheet('cashModal', 'cashModalBackdrop', 'cashModalPanel'));
+      document.getElementById('cashModalBackdrop').addEventListener('click', () => closeSheet('cashModal', 'cashModalBackdrop', 'cashModalPanel'));
+
+      // お釣りメモ自動保存
+      document.getElementById('cashNoteTextarea').addEventListener('input', (e) => {
+        appState.cashMemo = e.target.value;
+        saveState();
+      });
+
+      // 自動リセットトグル
+      document.getElementById('autoResetToggle').addEventListener('change', (e) => {
+        appState.autoResetOnNewDay = e.target.checked;
+        saveState();
+        showSnackbar(appState.autoResetOnNewDay ? '日付変更時の自動リセットをオンにしました' : '自動リセットをオフにしました');
+      });
+
+      // 標準テンプレート復元
+      document.getElementById('restoreTemplateBtn').addEventListener('click', () => {
+        const currentScene = appState.activeScene;
+        undoBackup = {
+          scene: currentScene,
+          items: JSON.parse(JSON.stringify(appState.itemsByScene[currentScene]))
+        };
+        appState.itemsByScene[currentScene] = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES[currentScene]));
+        saveState();
+        renderChecklist();
+        updateProgress();
+        closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel');
+        showSnackbar('標準テンプレートに復元しました', () => {
+          if (undoBackup && undoBackup.scene === currentScene) {
+            appState.itemsByScene[currentScene] = undoBackup.items;
+            saveState();
+            renderChecklist();
+            updateProgress();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
