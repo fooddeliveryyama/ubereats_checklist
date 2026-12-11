@@ -3,1108 +3,2270 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#06C167">
+  <meta name="theme-color" content="#06c167" id="themeColorMeta">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="application-name" content="UE稼働チェック">
-  <meta name="apple-mobile-web-app-title" content="UE稼働チェック">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>UE稼働チェック</title>
 
-  <!-- Custom High-Contrast Emerald Delivery Bag & Checklist SVG Icons -->
-  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230AD474'/%3E%3Cstop offset='100%25' stop-color='%23049E53'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='url(%23g)'/%3E%3Cpath d='M196 164v-24c0-33.1 26.9-60 60-60s60 26.9 60 60v24' fill='none' stroke='%23ffffff' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='116' y='160' width='280' height='244' rx='46' fill='%23ffffff'/%3E%3Ccircle cx='182' cy='238' r='16' fill='%2305A859'/%3E%3Cpath d='M174 238l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='226' width='124' height='24' rx='12' fill='%230D1F16'/%3E%3Ccircle cx='182' cy='292' r='16' fill='%2305A859'/%3E%3Cpath d='M174 292l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='280' width='104' height='24' rx='12' fill='%230D1F16'/%3E%3Ccircle cx='182' cy='346' r='16' fill='%2305A859'/%3E%3Cpath d='M174 346l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='334' width='82' height='24' rx='12' fill='%2306C167'/%3E%3C/svg%3E">
-  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230AD474'/%3E%3Cstop offset='100%25' stop-color='%23049E53'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='url(%23g)'/%3E%3Cpath d='M196 164v-24c0-33.1 26.9-60 60-60s60 26.9 60 60v24' fill='none' stroke='%23ffffff' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='116' y='160' width='280' height='244' rx='46' fill='%23ffffff'/%3E%3Ccircle cx='182' cy='238' r='16' fill='%2305A859'/%3E%3Cpath d='M174 238l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='226' width='124' height='24' rx='12' fill='%230D1F16'/%3E%3Ccircle cx='182' cy='292' r='16' fill='%2305A859'/%3E%3Cpath d='M174 292l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='280' width='104' height='24' rx='12' fill='%230D1F16'/%3E%3Ccircle cx='182' cy='346' r='16' fill='%2305A859'/%3E%3Cpath d='M174 346l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='334' width='82' height='24' rx='12' fill='%2306C167'/%3E%3C/svg%3E">
-  <link id="manifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22UE%E7%A8%BC%E5%83%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%22%2C%22short_name%22%3A%22UE%E7%A8%BC%E5%83%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d120f%22%2C%22theme_color%22%3A%22%2306C167%22%7D">
-
-  <script>
-    // Dynamically attach SVG data URI icon to Web App Manifest for home screen installation
-    (function setupAppIconAndManifest() {
-      const svgMarkup = [
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'>",
-        "<defs><linearGradient id='ueGrad' x1='0%' y1='0%' x2='100%' y2='100%'>",
-        "<stop offset='0%' stop-color='#0AD474'/>",
-        "<stop offset='100%' stop-color='#049E53'/>",
-        "</linearGradient></defs>",
-        "<rect width='512' height='512' rx='118' fill='url(#ueGrad)'/>",
-        "<rect x='22' y='22' width='468' height='468' rx='98' fill='none' stroke='#ffffff' stroke-opacity='0.25' stroke-width='8'/>",
-        "<path d='M196 164v-24c0-33.1 26.9-60 60-60s60 26.9 60 60v24' fill='none' stroke='#ffffff' stroke-width='26' stroke-linecap='round'/>",
-        "<rect x='116' y='160' width='280' height='244' rx='46' fill='#ffffff'/>",
-        "<circle cx='182' cy='238' r='16' fill='#05A859'/>",
-        "<path d='M174 238l6 6 12-13' fill='none' stroke='#ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>",
-        "<rect x='216' y='226' width='124' height='24' rx='12' fill='#0D1F16'/>",
-        "<circle cx='182' cy='292' r='16' fill='#05A859'/>",
-        "<path d='M174 292l6 6 12-13' fill='none' stroke='#ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>",
-        "<rect x='216' y='280' width='104' height='24' rx='12' fill='#0D1F16'/>",
-        "<circle cx='182' cy='346' r='16' fill='#05A859'/>",
-        "<path d='M174 346l6 6 12-13' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>",
-        "<rect x='216' y='334' width='82' height='24' rx='12' fill='#06C167'/>",
-        "</svg>"
-      ].join('');
-
-      const svgDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
-
-      try {
-        const iconLink = document.getElementById('faviconLink');
-        const appleLink = document.getElementById('appleTouchIconLink');
-        const manifestLink = document.getElementById('manifestLink');
-
-        if (iconLink) iconLink.href = svgDataUri;
-        if (appleLink) appleLink.href = svgDataUri;
-
-        if (manifestLink) {
-          const manifestObj = {
-            name: 'UE稼働チェック',
-            short_name: 'UE稼働チェック',
-            start_url: './',
-            display: 'standalone',
-            background_color: '#0d120f',
-            theme_color: '#06C167',
-            icons: [
-              {
-                src: svgDataUri,
-                sizes: 'any',
-                type: 'image/svg+xml',
-                purpose: 'any maskable'
-              }
-            ]
-          };
-          manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-        }
-      } catch (err) {
-        console.warn('Manifest setup skipped:', err);
-      }
-    })();
-  </script>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Material Symbols Rounded -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,1,0" />
-
-  <script>
-    // Configure Tailwind dark mode and custom palette
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
-          },
-          colors: {
-            ue: {
-              primary: '#06C167',
-              primaryDark: '#049e53',
-              darkPrimary: '#3ae38c',
-              surface: '#f5f9f6',
-              surfaceDark: '#0d120f',
-              card: '#ffffff',
-              cardDark: '#171e1a',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='24' fill='%2306c167'/%3E%3Cpath d='M24 38h48l-4 34a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6l-4-34z' fill='%23ffffff'/%3E%3Cpath d='M36 38v-7a12 12 0 0 1 24 0v7' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='69' cy='68' r='15' fill='%230f172a'/%3E%3Cpath d='M63 68.3l4.1 4.1 8-8.2' stroke='%234ade80' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link id="appleTouchIconSvg" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='24' fill='%2306c167'/%3E%3Cpath d='M24 38h48l-4 34a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6l-4-34z' fill='%23ffffff'/%3E%3Cpath d='M36 38v-7a12 12 0 0 1 24 0v7' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='69' cy='68' r='15' fill='%230f172a'/%3E%3Cpath d='M63 68.3l4.1 4.1 8-8.2' stroke='%234ade80' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 
   <style>
-    /* Hide horizontal scrollbars while retaining smooth touch scrolling */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* Material Design 3 inspired surface & semantic tokens */
+    :root {
+      --bg: #f3f7f5;
+      --surface: #ffffff;
+      --surface-2: #edf2ef;
+      --surface-3: #e1eae5;
+      --text: #0f172a;
+      --text-muted: #526071;
+      --border: rgba(15, 23, 42, 0.11);
+      --primary: #06c167;
+      --primary-hover: #05a959;
+      --primary-ink: #ffffff;
+      --primary-soft: rgba(6, 193, 103, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-full: 9999px;
     }
 
-    * {
+    html.dark {
+      --bg: #0b0f14;
+      --surface: #131b24;
+      --surface-2: #1a2430;
+      --surface-3: #233040;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(241, 245, 249, 0.12);
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+      --primary-ink: #052010;
+      --primary-soft: rgba(34, 197, 94, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", "Meiryo", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .material-symbols-rounded {
-      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
-      vertical-align: middle;
-      line-height: 1;
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
     }
 
-    .icon-outline {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    button {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
     }
 
-    /* Safe-area bottom padding helper for mobile browsers and standalone PWA */
-    .safe-bottom {
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    button:active {
+      transform: scale(0.97);
     }
 
-    .sheet-backdrop {
-      transition: opacity 0.2s ease;
+    .hidden {
+      display: none !important;
     }
 
-    .sheet-panel {
-      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Single-line compact top bar */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      height: 54px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .date-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-3);
+    }
+
+    /* Main content container */
+    .main-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 112px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+    }
+
+    /* Weather panel (Suginami fixed, 4 horizontal hourly slots) */
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weather-current {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .weather-temp-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .weather-temp {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .weather-cond {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .weather-sub {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .weather-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .weather-hourly {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-flow: column;
+      gap: 6px;
+    }
+
+    .hourly-slot {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 7px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hourly-time,
+    .hourly-icon,
+    .hourly-temp,
+    .hourly-pop {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .hourly-time {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hourly-icon {
+      font-size: 15px;
+      line-height: 1.15;
+    }
+
+    .hourly-temp {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .hourly-pop {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    html.dark .hourly-pop {
+      color: #38bdf8;
+    }
+
+    /* Progress bar */
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .progress-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-pct {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-full);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    /* Filter chips: 2 rows x 4 columns grid */
+    .chip-scroll {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .filter-chip {
+      height: 36px;
+      padding: 0 6px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .filter-chip.active .filter-chip-dot {
+      background: #ffffff !important;
+    }
+
+    .filter-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .filter-chip span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    /* List meta & checklist rows */
+    .list-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .checklist-item.is-checked {
+      background: var(--surface-2);
+      opacity: 0.78;
+    }
+
+    .checklist-item.dragging {
+      opacity: 0.5;
+      border-color: var(--primary);
+    }
+
+    .checklist-item.drop-target-top {
+      box-shadow: 0 -3px 0 var(--primary);
+    }
+
+    .checklist-item.drop-target-bottom {
+      box-shadow: 0 3px 0 var(--primary);
+    }
+
+    .drag-handle {
+      width: 28px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+      background: var(--surface-2);
+    }
+
+    .check-box-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-box-btn.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .item-name.checked {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .cat-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* High-contrast category tag colors: Light mode */
+    .cat-badge[data-cat="配達バッグ・緩衝材"] {
+      background: #fff3e6;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+
+    .cat-badge[data-cat="ガジェット"] {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #7dd3fc;
+    }
+
+    .cat-badge[data-cat="ウエア類"] {
+      background: #f3e8ff;
+      color: #5b21b6;
+      border-color: #d8b4fe;
+    }
+
+    .cat-badge[data-cat="車両・安全"] {
+      background: #dcfce7;
+      color: #065f46;
+      border-color: #86efac;
+    }
+
+    .cat-badge[data-cat="雨天・悪天候稼働用"] {
+      background: #cffafe;
+      color: #155e75;
+      border-color: #67e8f9;
+    }
+
+    .cat-badge[data-cat="現金稼働用"] {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #fde047;
+    }
+
+    .cat-badge[data-cat="その他"] {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    /* High-contrast category tag colors: Dark mode */
+    html.dark .cat-badge[data-cat="配達バッグ・緩衝材"] {
+      background: rgba(234, 88, 12, 0.24);
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.45);
+    }
+
+    html.dark .cat-badge[data-cat="ガジェット"] {
+      background: rgba(2, 132, 199, 0.25);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    html.dark .cat-badge[data-cat="ウエア類"] {
+      background: rgba(124, 58, 237, 0.25);
+      color: #d8b4fe;
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    html.dark .cat-badge[data-cat="車両・安全"] {
+      background: rgba(5, 150, 105, 0.25);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    html.dark .cat-badge[data-cat="雨天・悪天候稼働用"] {
+      background: rgba(8, 145, 178, 0.25);
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    html.dark .cat-badge[data-cat="現金稼働用"] {
+      background: rgba(202, 138, 4, 0.25);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    html.dark .cat-badge[data-cat="その他"] {
+      background: rgba(100, 116, 139, 0.25);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .item-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .row-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .row-action-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .row-action-btn.delete:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Empty state */
+    .empty-card {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-xl);
+      padding: 26px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-msg {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .secondary-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .primary-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Bottom one-handed action bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bottom-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .bottom-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .bottom-btn.danger {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+      color: var(--danger);
+    }
+
+    .edit-item-modal-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .edit-item-modal-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Undo snackbar */
+    .snackbar {
+      position: fixed;
+      bottom: 64px;
+      left: 12px;
+      right: 12px;
+      z-index: 45;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .snackbar-box {
+      pointer-events: auto;
+      max-width: 680px;
+      width: fit-content;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    html.dark .snackbar-box {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .snackbar-undo {
+      color: #4ade80;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    html.dark .snackbar-undo {
+      color: #15803d;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-panel {
+        border-radius: 24px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .json-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
     }
   </style>
 </head>
-<body class="bg-ue-surface dark:bg-ue-surfaceDark text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200 overflow-x-hidden">
+<body>
+  <!-- Single-line compact top bar -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 9h14l-1.2 10a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 9z" fill="#ffffff"/>
+            <path d="M9 9V7a3 3 0 0 1 6 0v2" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span id="todayBadge" class="date-badge">--/--</span>
+      </div>
 
-  <!-- Main mobile-first container -->
-  <div class="w-full max-w-[480px] mx-auto min-h-screen flex flex-col bg-ue-surface dark:bg-ue-surfaceDark sm:border-x sm:border-slate-200/80 dark:sm:border-slate-800">
+      <div class="header-actions">
+        <button id="quickResetBtn" type="button" class="icon-btn" aria-label="チェックをリセット" title="チェックをリセット">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
 
-    <!-- Top Header: Single-line title + compact date + Yahoo!天気 link + utility buttons -->
-    <header class="sticky top-0 z-20 bg-ue-surface/95 dark:bg-ue-surfaceDark/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 px-2.5 sm:px-3 pt-2 pb-2">
-      <div class="flex items-center justify-between gap-1 min-w-0">
-        <!-- Left: Custom emblem + single-line title + compact Japanese date badge -->
-        <div class="flex items-center gap-1.5 min-w-0 flex-1">
-          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full block">
-              <defs>
-                <linearGradient id="hdrBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#0AD474"/>
-                  <stop offset="100%" stop-color="#049E53"/>
-                </linearGradient>
-              </defs>
-              <rect width="512" height="512" rx="118" fill="url(#hdrBadgeGrad)"/>
-              <path d="M196 164v-24c0-33.1 26.9-60 60-60s60 26.9 60 60v24" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
-              <rect x="116" y="160" width="280" height="244" rx="46" fill="#ffffff"/>
-              <circle cx="182" cy="238" r="16" fill="#05A859"/>
-              <path d="M174 238l6 6 12-13" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="216" y="226" width="124" height="24" rx="12" fill="#0D1F16"/>
-              <circle cx="182" cy="292" r="16" fill="#05A859"/>
-              <path d="M174 292l6 6 12-13" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="216" y="280" width="104" height="24" rx="12" fill="#0D1F16"/>
-              <circle cx="182" cy="346" r="16" fill="#05A859"/>
-              <path d="M174 346l6 6 12-13" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="216" y="334" width="82" height="24" rx="12" fill="#06C167"/>
-            </svg>
-          </span>
-          <h1 class="text-[13px] sm:text-sm font-bold tracking-tight whitespace-nowrap truncate">UE稼働チェック</h1>
-          <span id="dateBadge" class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap"></span>
+        <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="テーマ切替" title="テーマ切替">
+          <span id="themeIconSvg"></span>
+        </button>
+
+        <button id="settingsBtn" type="button" class="icon-btn" aria-label="バックアップ・設定" title="バックアップ・設定">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container">
+    <!-- Open-Meteo Weather Section (Fixed: 杉並区, 4 horizontal slots) -->
+    <section id="weatherSection" class="card" aria-label="天気予報">
+      <div class="weather-top">
+        <div class="weather-current">
+          <span id="weatherSymbol" style="font-size:28px;line-height:1;">⛅</span>
+          <div style="min-width:0;">
+            <div class="weather-temp-row">
+              <span id="weatherTempText" class="weather-temp">--°C</span>
+              <span id="weatherCondText" class="weather-cond">取得中...</span>
+            </div>
+            <div class="weather-sub">
+              <span id="weatherLocNameText">杉並区</span>
+              <span id="weatherPopText">降水 --%</span>
+              <span id="weatherHiLoText">最高 --° / 最低 --°</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Right: Yahoo!天気 external link + Cash memo + Theme toggle + Settings -->
-        <div class="flex items-center gap-0.5 shrink-0">
-          <a href="https://weather.yahoo.co.jp/weather/" target="_blank" rel="noopener noreferrer"
-            aria-label="Yahoo!天気を開く" title="Yahoo!天気"
-            class="inline-flex items-center gap-0.5 h-7 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-bold bg-sky-100/90 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300 hover:bg-sky-200/80 dark:hover:bg-sky-900/70 active:scale-95 transition whitespace-nowrap">
-            <span class="material-symbols-rounded text-[15px]">partly_cloudy_day</span>
-            <span>天気</span>
-          </a>
-          <button id="openCashBtn" type="button" aria-label="お釣り準備メモ" title="お釣り準備メモ"
-            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-95 transition">
-            <span class="material-symbols-rounded icon-outline text-[18px]">payments</span>
+        <div class="weather-controls">
+          <button id="weatherRefreshBtn" type="button" class="mini-icon-btn" aria-label="天気を更新" title="天気を更新">
+            ↻
           </button>
-          <button id="toggleThemeBtn" type="button" aria-label="テーマ切替" title="テーマ切替"
-            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-95 transition">
-            <span id="themeIcon" class="material-symbols-rounded icon-outline text-[18px]">dark_mode</span>
-          </button>
-          <button id="openSettingsBtn" type="button" aria-label="設定" title="設定"
-            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-95 transition">
-            <span class="material-symbols-rounded icon-outline text-[18px]">settings</span>
+          <button id="weatherCollapseBtn" type="button" class="mini-icon-btn" aria-label="天気予報を開閉" aria-expanded="true" title="天気予報を開閉">
+            ▾
           </button>
         </div>
       </div>
 
-      <!-- Scene Tabs: Single horizontal row (基本・共通 / 原付・バイク稼働 / 雨天・悪天候稼働) -->
-      <nav id="sceneTabs" role="tablist" aria-label="稼働シーン"
-        class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <!-- Rendered by JS -->
-      </nav>
-    </header>
-
-    <!-- Main Content Area: Generous bottom padding (pb-24) prevents overlap with fixed bottom bar -->
-    <main class="flex-1 px-2.5 sm:px-3 pt-2.5 pb-24 space-y-2.5 min-w-0">
-
-      <!-- Progress Card -->
-      <section class="rounded-xl bg-ue-card dark:bg-ue-cardDark border border-slate-200/80 dark:border-slate-800 p-2.5 shadow-2xs">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <p id="progressMessage" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-            出発前の装備を確認しましょう
-          </p>
-          <div class="flex items-baseline gap-1 shrink-0 tabular-nums">
-            <span id="progressRatio" class="text-xs font-bold text-emerald-600 dark:text-ue-darkPrimary">0/0</span>
-            <span id="progressPercent" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0%</span>
-          </div>
-        </div>
-        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="progressBar" class="h-full rounded-full bg-ue-primary dark:bg-ue-darkPrimary transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </section>
-
-      <!-- Category Filter Chips (wrapped cleanly) -->
-      <section aria-label="カテゴリ絞り込み">
-        <div id="categoryChips" class="flex flex-wrap gap-1.5">
-          <!-- Rendered by JS -->
-        </div>
-      </section>
-
-      <!-- Checklist Section Header + Inline "＋ 追加" button -->
-      <div class="flex items-center justify-between gap-2 pt-0.5">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <h2 class="text-[13px] font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">稼働前チェックリスト</h2>
-          <span id="visibleCountLabel" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap"></span>
-        </div>
-        <button id="addItemBtn" type="button"
-          class="shrink-0 inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-lg bg-ue-primary hover:bg-ue-primaryDark dark:bg-ue-darkPrimary dark:hover:brightness-105 text-white dark:text-slate-950 text-xs font-bold active:scale-95 transition">
-          <span class="material-symbols-rounded text-[16px]">add</span>
-          <span>追加</span>
-        </button>
+      <div id="weatherCollapsibleBody">
+        <div id="weatherHourlyGrid" class="weather-hourly"></div>
       </div>
+    </section>
 
-      <!-- Compact Checklist Rows -->
-      <div id="checklistContainer" class="space-y-1.5 min-w-0">
-        <!-- Rendered by JS -->
+    <!-- Overall Completion Progress Bar -->
+    <section class="card" aria-label="準備進捗">
+      <div class="progress-header">
+        <div class="progress-title-wrap">
+          <span class="progress-label">稼働前チェック進捗</span>
+          <span id="progressCount" class="progress-count">0 / 0</span>
+        </div>
+        <span id="progressPercent" class="progress-pct">0%</span>
       </div>
-
-      <!-- Empty State -->
-      <div id="emptyState" class="hidden rounded-xl border border-dashed border-slate-300 dark:border-slate-700 py-8 px-4 text-center">
-        <span class="material-symbols-rounded icon-outline text-3xl text-slate-400 dark:text-slate-500 mb-1">checklist</span>
-        <p id="emptyStateText" class="text-xs font-semibold text-slate-600 dark:text-slate-300">表示できるチェック項目がありません</p>
-        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">フィルターを変更するか「＋ 追加」から登録してください</p>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
       </div>
-    </main>
+    </section>
 
-    <!-- Fixed Bottom Bar with safe area padding -->
-    <div class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none">
-      <div class="w-full max-w-[480px] mx-auto px-2.5 sm:px-3 pt-2 safe-bottom bg-ue-surface/95 dark:bg-ue-surfaceDark/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 pointer-events-auto flex items-center justify-between gap-2">
-        <button id="incompleteOnlyBtn" type="button"
-          class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition active:scale-98 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700">
-          <span id="incompleteIcon" class="material-symbols-rounded icon-outline text-[17px]">filter_alt</span>
-          <span id="incompleteLabel">未完了のみ</span>
-        </button>
+    <!-- 8 Category Filter Chips (2 rows x 4 columns) -->
+    <section aria-label="カテゴリフィルター">
+      <div id="filterChipBar" class="chip-scroll"></div>
+    </section>
 
-        <button id="resetChecksBtn" type="button"
-          class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-98 bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border-slate-200 dark:border-slate-700 hover:bg-rose-50/70 dark:hover:bg-rose-950/30">
-          <span class="material-symbols-rounded icon-outline text-[17px]">restart_alt</span>
-          <span>リセット</span>
-        </button>
-      </div>
+    <!-- List Meta -->
+    <div class="list-meta-row">
+      <span id="visibleCountLabel">0件</span>
+      <span id="reorderHintLabel">左端「⋮⋮」をドラッグして並び替え</span>
     </div>
 
-    <!-- Undo Snackbar -->
-    <div id="snackbar"
-      class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[448px] opacity-0 translate-y-2 pointer-events-none transition-all duration-200">
-      <div class="rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2">
-        <span id="snackbarMessage" class="text-xs font-medium leading-snug"></span>
-        <button id="snackbarUndoBtn" type="button"
-          class="hidden shrink-0 text-xs font-bold text-ue-primary dark:text-emerald-700 px-2 py-0.5 rounded hover:bg-white/10 dark:hover:bg-black/10">
-          元に戻す
-        </button>
+    <!-- Checklist Container -->
+    <section id="checklistContainer" class="checklist-list" aria-label="持ち物チェックリスト"></section>
+
+    <!-- Empty State with Restore Button -->
+    <section id="emptyStateBox" class="empty-card hidden" aria-label="空の状態">
+      <p id="emptyStateText" class="empty-msg">表示する持ち物がありません。</p>
+      <button id="emptyRestoreBtn" type="button" class="primary-btn">初期リストを復元</button>
+    </section>
+  </main>
+
+  <!-- Bottom One-Handed Action Bar -->
+  <nav class="bottom-bar" aria-label="一括操作">
+    <div class="bottom-bar-inner">
+      <button id="toggleIncompleteOnlyBtn" type="button" class="bottom-btn" aria-pressed="false" style="flex:1;">
+        <span id="toggleIncompleteOnlyLabel">未完了のみ表示する</span>
+      </button>
+      <button id="resetChecksBtn" type="button" class="bottom-btn danger" style="flex:1;">
+        <span>リセット</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Edit Checklist Item Modal -->
+  <div id="editChecklistModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editChecklistModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="editChecklistModalTitle" class="modal-title">チェックリストを修正する</h2>
+        <button type="button" class="icon-btn" data-close-modal="editChecklistModal" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="editChecklistNameInput" class="field-label">項目名</label>
+        <input id="editChecklistNameInput" type="text" class="edit-item-modal-input" placeholder="項目名を入力">
+      </div>
+
+      <div class="field-group">
+        <label for="editChecklistCategorySelect" class="field-label">カテゴリ</label>
+        <select id="editChecklistCategorySelect" class="edit-item-modal-input"></select>
+      </div>
+
+      <div class="field-group">
+        <label for="editChecklistNoteInput" class="field-label">メモ（任意）</label>
+        <input id="editChecklistNoteInput" type="text" class="edit-item-modal-input" placeholder="補足メモ">
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+        <button type="button" class="secondary-btn" data-close-modal="editChecklistModal">キャンセル</button>
+        <button id="saveChecklistEditBtn" type="button" class="primary-btn">保存</button>
       </div>
     </div>
+  </div>
 
-    <!-- Sheet 1: Add / Edit Item -->
-    <div id="itemModal" class="fixed inset-0 z-40 hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
-      <div id="itemModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
-      <div class="fixed inset-x-0 bottom-0 z-10 flex justify-center pointer-events-none">
-        <div id="itemModalPanel"
-          class="sheet-panel pointer-events-auto w-full max-w-[480px] rounded-t-2xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 safe-bottom shadow-2xl translate-y-full max-h-[88vh] overflow-y-auto">
-          <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3"></div>
-          <div class="flex items-center justify-between mb-3">
-            <h3 id="itemModalTitle" class="text-sm font-bold">持ち物を追加</h3>
-            <button id="closeItemModalBtn" type="button" aria-label="閉じる"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span class="material-symbols-rounded text-[20px]">close</span>
-            </button>
-          </div>
+  <!-- Undo Snackbar -->
+  <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite">
+    <div class="snackbar-box">
+      <span id="snackbarText">完了しました</span>
+      <button id="snackbarUndoBtn" type="button" class="snackbar-undo">元に戻す</button>
+    </div>
+  </div>
 
-          <form id="itemForm" class="space-y-3">
-            <input type="hidden" id="editItemId">
+  <!-- Backup & Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">バックアップ・設定</h2>
+        <button type="button" class="icon-btn" data-close-modal="settingsModal" aria-label="閉じる">✕</button>
+      </div>
 
-            <div>
-              <label for="itemNameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-                項目名 <span class="text-rose-500">*</span>
-              </label>
-              <input id="itemNameInput" type="text" required maxlength="60" placeholder="例：モバイルバッテリー、自賠責保険証"
-                class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-ue-primary dark:focus:border-ue-darkPrimary outline-none">
-            </div>
-
-            <div>
-              <label for="itemNoteInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-                メモ（任意）
-              </label>
-              <input id="itemNoteInput" type="text" maxlength="80" placeholder="例：残量満タン、100円玉多め"
-                class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-ue-primary dark:focus:border-ue-darkPrimary outline-none">
-            </div>
-
-            <div>
-              <label for="itemCategorySelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-                カテゴリ
-              </label>
-              <select id="itemCategorySelect"
-                class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-ue-primary dark:focus:border-ue-darkPrimary outline-none">
-                <!-- Populated by JS -->
-              </select>
-            </div>
-
-            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90">
-              <span class="text-xs font-bold">必須アイテムとして表示</span>
-              <input id="itemEssentialInput" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded">
-            </div>
-
-            <div class="pt-1 flex items-center gap-2">
-              <button id="deleteItemBtn" type="button"
-                class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
-                削除
-              </button>
-              <button type="submit"
-                class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-ue-primary hover:bg-ue-primaryDark dark:bg-ue-darkPrimary dark:hover:brightness-105 text-white dark:text-slate-950 transition">
-                保存する
-              </button>
-            </div>
-          </form>
+      <div class="setting-row">
+        <div>
+          <div style="font-size:13px;font-weight:700;">日付変わり自動リセット</div>
+          <div style="font-size:11px;color:var(--text-muted);">カレンダー日付（YYYY-MM-DD）が変わったらチェックを自動解除</div>
         </div>
+        <input id="dailyResetToggle" type="checkbox" style="width:20px;height:20px;accent-color:var(--primary);">
       </div>
-    </div>
 
-    <!-- Sheet 2: Cash-Change Preparation Memo -->
-    <div id="cashModal" class="fixed inset-0 z-40 hidden" role="dialog" aria-modal="true" aria-labelledby="cashModalTitle">
-      <div id="cashModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
-      <div class="fixed inset-x-0 bottom-0 z-10 flex justify-center pointer-events-none">
-        <div id="cashModalPanel"
-          class="sheet-panel pointer-events-auto w-full max-w-[480px] rounded-t-2xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 safe-bottom shadow-2xl translate-y-full max-h-[88vh] overflow-y-auto">
-          <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3"></div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 id="cashModalTitle" class="text-sm font-bold">お釣り準備メモ</h3>
-            <button id="closeCashModalBtn" type="button" aria-label="閉じる"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span class="material-symbols-rounded text-[20px]">close</span>
-            </button>
-          </div>
-
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-            お釣り準備の目安と本日のメモ（入力内容は自動保存されます）。
-          </p>
-
-          <div class="grid grid-cols-3 gap-1.5 text-center mb-3">
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">千円札</p>
-              <p class="text-xs font-bold mt-0.5">6枚</p>
-            </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">500円玉</p>
-              <p class="text-xs font-bold mt-0.5">4枚</p>
-            </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">100円玉</p>
-              <p class="text-xs font-bold mt-0.5">15枚</p>
-            </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">50円玉</p>
-              <p class="text-xs font-bold mt-0.5">6枚</p>
-            </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">10円玉</p>
-              <p class="text-xs font-bold mt-0.5">15枚</p>
-            </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">5円・1円</p>
-              <p class="text-xs font-bold mt-0.5">各10枚</p>
-            </div>
-          </div>
-
-          <label for="cashMemoInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-            お釣り準備メモ
-          </label>
-          <textarea id="cashMemoInput" rows="3" placeholder="例：準備金10,000円。100円玉・千円札を多めに用意。"
-            class="w-full p-3 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-ue-primary dark:focus:border-ue-darkPrimary outline-none"></textarea>
+      <div class="field-group">
+        <div class="field-label">JSONバックアップ・復元</div>
+        <div class="json-actions">
+          <button id="exportJsonFileBtn" type="button" class="secondary-btn">書き出し</button>
+          <button id="copyJsonBtn" type="button" class="secondary-btn">コピー</button>
+          <button id="importJsonBtn" type="button" class="secondary-btn">読み込み</button>
         </div>
+        <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden">
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+        <button id="settingsRestoreDefaultsBtn" type="button" class="secondary-btn">初期リストを復元</button>
+        <button type="button" class="primary-btn" data-close-modal="settingsModal">閉じる</button>
       </div>
     </div>
-
-    <!-- Sheet 3: Settings -->
-    <div id="settingsModal" class="fixed inset-0 z-40 hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-      <div id="settingsModalBackdrop" class="sheet-backdrop fixed inset-0 bg-black/50 opacity-0"></div>
-      <div class="fixed inset-x-0 bottom-0 z-10 flex justify-center pointer-events-none">
-        <div id="settingsModalPanel"
-          class="sheet-panel pointer-events-auto w-full max-w-[480px] rounded-t-2xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 safe-bottom shadow-2xl translate-y-full">
-          <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3"></div>
-          <div class="flex items-center justify-between mb-3">
-            <h3 id="settingsModalTitle" class="text-sm font-bold">設定</h3>
-            <button id="closeSettingsModalBtn" type="button" aria-label="閉じる"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span class="material-symbols-rounded text-[20px]">close</span>
-            </button>
-          </div>
-
-          <div class="space-y-3">
-            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/90 cursor-pointer">
-              <div class="min-w-0">
-                <p class="text-xs font-bold">日次自動リセット</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">日付が変わった際にチェック状態を自動で未完了に戻します</p>
-              </div>
-              <input id="autoResetCheckbox" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded shrink-0">
-            </label>
-
-            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/90">
-              <p class="text-xs font-bold">プリセットの復元</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 mb-2.5">
-                現在選択中の稼働シーンの項目を初期プリセットに戻します
-              </p>
-              <button id="resetPresetsBtn" type="button"
-                class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 active:scale-98 transition">
-                現在のシーンを初期プリセットに戻す
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <script>
-    /**
-     * UE稼働チェック - Application State, Storage Fallback & UI Controller
-     */
-    const STORAGE_KEY = 'ue_shift_checklist_v3';
+    (function () {
+      'use strict';
 
-    const CATEGORIES = {
-      bag: { id: 'bag', label: '配達バッグ・梱包', badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/45 dark:text-emerald-300' },
-      power: { id: 'power', label: 'スマホ・電源', badgeClass: 'bg-sky-100 text-sky-800 dark:bg-sky-900/45 dark:text-sky-300' },
-      safety: { id: 'safety', label: '車両・安全装備', badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/45 dark:text-amber-300' },
-      cash: { id: 'cash', label: '現金・身だしなみ', badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-900/45 dark:text-purple-300' }
-    };
+      // Exact 8 filter chips in required order (2 rows x 4 columns)
+      const FILTER_CHIPS = [
+        '全て',
+        '配達バッグ・緩衝材',
+        'ガジェット',
+        'ウエア類',
+        '車両・安全',
+        '雨天・悪天候稼働用',
+        '現金稼働用',
+        'その他'
+      ];
 
-    // Three scenes only ("自転車稼働" excluded)
-    const SCENES = [
-      { id: 'common', label: '基本・共通', icon: 'verified_user' },
-      { id: 'moto', label: '原付・バイク稼働', icon: 'two_wheeler' },
-      { id: 'rain', label: '雨天・悪天候稼働', icon: 'rainy' }
-    ];
+      // 7 item categories
+      const CATEGORIES = [
+        '配達バッグ・緩衝材',
+        'ガジェット',
+        'ウエア類',
+        '車両・安全',
+        '雨天・悪天候稼働用',
+        '現金稼働用',
+        'その他'
+      ];
 
-    const DEFAULT_ITEMS = {
-      common: [
-        { id: 'c-1', name: '配達バッグ（仕切り・底板）', note: '清潔さ・ズレ防止確認', category: 'bag', essential: true, checked: false },
-        { id: 'c-2', name: '緩衝材・汁漏れ対策グッズ', note: 'ドリンクホルダー・隙間埋め', category: 'bag', essential: false, checked: false },
-        { id: 'c-3', name: 'スマホ本体・充電ケーブル', note: '充電残量・アプリ起動確認', category: 'power', essential: true, checked: false },
-        { id: 'c-4', name: 'モバイルバッテリー', note: '満充電・ケーブル断線なし', category: 'power', essential: true, checked: false },
-        { id: 'c-5', name: '現金お釣りケース', note: '100円玉・500円玉・千円札', category: 'cash', essential: false, checked: false },
-        { id: 'c-6', name: '除菌シート・ハンカチ', note: '手指消毒・汗拭き用', category: 'cash', essential: false, checked: false }
-      ],
-      moto: [
-        { id: 'm-1', name: 'ヘルメット・グローブ', note: 'あご紐・視界クリア確認', category: 'safety', essential: true, checked: false },
-        { id: 'm-2', name: '運転免許証・自賠責保険証', note: '携行必須（不携帯注意）', category: 'safety', essential: true, checked: false },
-        { id: 'm-3', name: 'スマホホルダー', note: '固定ネジ・防振状態確認', category: 'power', essential: true, checked: false },
-        { id: 'm-4', name: '車両キー・ガソリン残量', note: '燃料余裕・タイヤ空気圧', category: 'safety', essential: true, checked: false }
-      ],
-      rain: [
-        { id: 'r-1', name: 'レインウェア（上下）', note: '浸水・破れ・撥水確認', category: 'safety', essential: true, checked: false },
-        { id: 'r-2', name: 'バッグ用レインカバー', note: '荷室の濡れ防止', category: 'bag', essential: true, checked: false },
-        { id: 'r-3', name: '防水対策・画面拭きタオル', note: 'スマホ水濡れ・視界確保', category: 'power', essential: true, checked: false },
-        { id: 'r-4', name: '防水フットウェア・替え靴下', note: '足元の冷え・濡れ対策', category: 'cash', essential: false, checked: false }
-      ]
-    };
+      // Fixed weather coordinates for Suginami City, Tokyo
+      const SUGINAMI_WEATHER = {
+        id: 'suginami',
+        name: '杉並区',
+        lat: 35.6995,
+        lon: 139.6364
+      };
 
-    // In-memory fallback store when localStorage is unavailable or blocked
-    const memoryStorage = new Map();
+      const STORAGE_KEY = 'ue_kadou_check_v15';
+      let manifestUrl = null;
+      let undoAction = null;
+      let snackbarTimeout = null;
+      let editingTargetId = null;
 
-    function readStorageValue(key) {
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          return window.localStorage.getItem(key);
-        }
-      } catch (err) {
-        // Fallback to memory storage
+      function createDefaultItems() {
+        return [
+          { id: 'bag-1', name: '配達バッグ（保冷・保温バッグ）', category: '配達バッグ・緩衝材', note: 'ファスナー・内側の清潔さを確認', checked: false },
+          { id: 'bag-2', name: '仕切り板・ドリンクホルダー・緩衝材', category: '配達バッグ・緩衝材', note: '汁漏れ・転倒防止の準備', checked: false },
+          { id: 'gad-1', name: 'スマートフォン本体', category: 'ガジェット', note: '通知・GPS・画面明るさ確認', checked: false },
+          { id: 'gad-2', name: 'モバイルバッテリー＆充電ケーブル', category: 'ガジェット', note: '満充電・ケーブル断線チェック', checked: false },
+          { id: 'gad-3', name: 'スマホホルダー', category: 'ガジェット', note: 'マウントの緩み・脱落防止確認', checked: false },
+          { id: 'wear-1', name: '稼働用ウエア・防寒/防風ジャケット', category: 'ウエア類', note: '気温・走行風に合わせて調整', checked: false },
+          { id: 'wear-2', name: '動きやすい靴・グローブ', category: 'ウエア類', note: 'ペダル・ブレーキ操作しやすさ確認', checked: false },
+          { id: 'veh-1', name: '運転免許証・自賠責・任意保険証', category: '車両・安全', note: '書類・カード携帯忘れ厳禁', checked: false },
+          { id: 'veh-2', name: '車両キー・燃料/バッテリー残量', category: '車両・安全', note: '稼働開始前の残量・灯火確認', checked: false },
+          { id: 'veh-3', name: 'ヘルメット・反射/安全装備', category: '車両・安全', note: 'あご紐・視認性チェック', checked: false },
+          { id: 'rain-1', name: 'レインウエア上下・防水シューズカバー', category: '雨天・悪天候稼働用', note: '雨天・急な天候変化に備える', checked: false },
+          { id: 'rain-2', name: 'スマホ防水カバー・バッグレインカバー', category: '雨天・悪天候稼働用', note: '浸水・雨滴誤タップ防止', checked: false },
+          { id: 'cash-1', name: 'お釣り用現金・コインケース', category: '現金稼働用', note: '千円札・小銭の枚数を事前確認', checked: false },
+          { id: 'oth-1', name: '予備ポリ袋・ウェットティッシュ', category: 'その他', note: 'こぼれ・汚れ・簡易梱包対応', checked: false }
+        ];
       }
-      return memoryStorage.has(key) ? memoryStorage.get(key) : null;
-    }
 
-    function writeStorageValue(key, value) {
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.setItem(key, value);
+      const state = {
+        selectedFilter: '全て',
+        incompleteOnly: false,
+        darkMode: false,
+        dailyAutoReset: true,
+        lastDateKey: '',
+        weatherExpanded: true,
+        items: createDefaultItems()
+      };
+
+      function getCalendarDateKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatTodayBadge() {
+        const d = new Date();
+        const weeks = ['日', '月', '火', '水', '木', '金', '土'];
+        return `${d.getMonth() + 1}/${d.getDate()}（${weeks[d.getDay()]}）`;
+      }
+
+      function normalizeCategory(raw) {
+        if (!raw || typeof raw !== 'string') return 'その他';
+        const s = raw.trim();
+        if (CATEGORIES.includes(s)) return s;
+
+        const legacyMap = {
+          'bag': '配達バッグ・緩衝材',
+          '配達バッグ': '配達バッグ・緩衝材',
+          '配達バッグ・緩衝材': '配達バッグ・緩衝材',
+          '配達バッグ・梱包': '配達バッグ・緩衝材',
+          'gadget': 'ガジェット',
+          'ガジェット': 'ガジェット',
+          'スマホ・電源': 'ガジェット',
+          'wear': 'ウエア類',
+          'ウエア': 'ウエア類',
+          'ウエア類': 'ウエア類',
+          'vehicle': '車両・安全',
+          '車両': '車両・安全',
+          '車両・安全': '車両・安全',
+          '車両・安全装備': '車両・安全',
+          'rain': '雨天・悪天候稼働用',
+          '雨天': '雨天・悪天候稼働用',
+          '雨天・悪天候稼働用': '雨天・悪天候稼働用',
+          'cash': '現金稼働用',
+          '現金': '現金稼働用',
+          '現金稼働用': '現金稼働用',
+          'other': 'その他',
+          'その他': 'その他'
+        };
+        return legacyMap[s] || 'その他';
+      }
+
+      function extractNormalizedItems(parsed) {
+        const out = [];
+        const usedIds = new Set();
+
+        function pushItem(raw, index) {
+          if (!raw || typeof raw !== 'object') return;
+          const name = String(raw.name || raw.title || raw.label || '').trim();
+          if (!name) return;
+
+          let id = String(raw.id || `item-${index}-${Math.random().toString(36).slice(2, 7)}`);
+          while (usedIds.has(id)) {
+            id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
+          }
+          usedIds.add(id);
+
+          out.push({
+            id,
+            name,
+            category: normalizeCategory(raw.category),
+            note: String(raw.note || '').trim(),
+            checked: Boolean(raw.checked)
+          });
+        }
+
+        if (Array.isArray(parsed.items)) {
+          parsed.items.forEach((it, idx) => pushItem(it, idx));
+        } else if (parsed.itemsByScene && typeof parsed.itemsByScene === 'object') {
+          Object.values(parsed.itemsByScene).forEach(group => {
+            if (Array.isArray(group)) {
+              group.forEach((it, idx) => pushItem(it, idx));
+            }
+          });
+        }
+
+        return out;
+      }
+
+      function applyDailyResetIfNeeded() {
+        const todayKey = getCalendarDateKey();
+        if (!state.lastDateKey) {
+          state.lastDateKey = todayKey;
+          return false;
+        }
+        if (state.dailyAutoReset && state.lastDateKey !== todayKey) {
+          state.items = state.items.map(item => ({ ...item, checked: false }));
+          state.lastDateKey = todayKey;
+          return true;
+        }
+        state.lastDateKey = todayKey;
+        return false;
+      }
+
+      function saveState() {
+        try {
+          const payload = {
+            version: 15,
+            selectedFilter: state.selectedFilter,
+            incompleteOnly: state.incompleteOnly,
+            darkMode: state.darkMode,
+            dailyAutoReset: state.dailyAutoReset,
+            lastDateKey: state.lastDateKey || getCalendarDateKey(),
+            weatherExpanded: state.weatherExpanded,
+            items: state.items
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {}
+      }
+
+      function loadState() {
+        const prefersDark = Boolean(
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        );
+        state.darkMode = prefersDark;
+        state.lastDateKey = getCalendarDateKey();
+
+        let raw = null;
+        try {
+          raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const legacyKeys = ['ue_kadou_check_v14', 'ue_kadou_check_v13', 'ue_kadou_check_v12'];
+            for (const key of legacyKeys) {
+              const found = window.localStorage.getItem(key);
+              if (found) {
+                raw = found;
+                break;
+              }
+            }
+          }
+        } catch (err) {
+          raw = null;
+        }
+
+        if (!raw) {
+          state.items = createDefaultItems();
           return;
         }
-      } catch (err) {
-        // Fallback to memory storage
-      }
-      memoryStorage.set(key, value);
-    }
 
-    function getTodayString() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatJapaneseDateBadge() {
-      const now = new Date();
-      const days = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${now.getMonth() + 1}月${now.getDate()}日(${days[now.getDay()]})`;
-    }
-
-    function cloneDefaultItems() {
-      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-    }
-
-    let state = {
-      activeScene: 'common',
-      activeCategory: 'all',
-      incompleteOnly: false,
-      darkMode: typeof window !== 'undefined' && window.matchMedia
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        : false,
-      autoResetDaily: true,
-      lastDate: getTodayString(),
-      cashMemo: '',
-      itemsByScene: cloneDefaultItems()
-    };
-
-    let undoSnapshot = null;
-    let snackbarTimer = null;
-
-    function saveState() {
-      try {
-        writeStorageValue(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Failed to persist state:', err);
-      }
-    }
-
-    function loadState() {
-      try {
-        const raw = readStorageValue(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-
-        if (parsed && typeof parsed === 'object') {
-          state.activeScene = SCENES.some(s => s.id === parsed.activeScene) ? parsed.activeScene : 'common';
-          state.activeCategory = (parsed.activeCategory === 'all' || CATEGORIES[parsed.activeCategory]) ? parsed.activeCategory : 'all';
-          state.incompleteOnly = Boolean(parsed.incompleteOnly);
-          if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
-          if (typeof parsed.autoResetDaily === 'boolean') state.autoResetDaily = parsed.autoResetDaily;
-          if (typeof parsed.cashMemo === 'string') state.cashMemo = parsed.cashMemo;
-
-          const baseItems = cloneDefaultItems();
-          if (parsed.itemsByScene && typeof parsed.itemsByScene === 'object') {
-            ['common', 'moto', 'rain'].forEach(sceneId => {
-              if (Array.isArray(parsed.itemsByScene[sceneId])) {
-                baseItems[sceneId] = parsed.itemsByScene[sceneId]
-                  .filter(item => item && typeof item.name === 'string' && item.name.trim().length > 0)
-                  .map((item, idx) => ({
-                    id: String(item.id || `${sceneId}-${idx}-${Date.now()}`),
-                    name: item.name.trim(),
-                    note: typeof item.note === 'string' ? item.note.trim() : '',
-                    category: CATEGORIES[item.category] ? item.category : 'bag',
-                    essential: Boolean(item.essential),
-                    checked: Boolean(item.checked)
-                  }));
-              }
-            });
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') {
+            state.items = createDefaultItems();
+            return;
           }
-          state.itemsByScene = baseItems;
 
-          const today = getTodayString();
-          if (state.autoResetDaily && parsed.lastDate && parsed.lastDate !== today) {
-            ['common', 'moto', 'rain'].forEach(sceneId => {
-              state.itemsByScene[sceneId].forEach(item => {
-                item.checked = false;
+          const normalized = extractNormalizedItems(parsed);
+          state.items = normalized.length > 0 ? normalized : createDefaultItems();
+
+          const filterCandidate = parsed.selectedFilter || (parsed.selectedCategory === 'all' ? '全て' : normalizeCategory(parsed.selectedCategory));
+          state.selectedFilter = FILTER_CHIPS.includes(filterCandidate) ? filterCandidate : '全て';
+          state.incompleteOnly = Boolean(parsed.incompleteOnly);
+
+          state.darkMode = typeof parsed.darkMode === 'boolean' ? parsed.darkMode : prefersDark;
+          state.dailyAutoReset = parsed.dailyAutoReset !== undefined ? Boolean(parsed.dailyAutoReset) : true;
+          if (typeof parsed.lastDateKey === 'string' && parsed.lastDateKey.trim()) {
+            state.lastDateKey = parsed.lastDateKey.trim();
+          }
+          state.weatherExpanded = parsed.weatherExpanded !== undefined ? Boolean(parsed.weatherExpanded) : true;
+
+          applyDailyResetIfNeeded();
+        } catch (err) {
+          state.items = createDefaultItems();
+        }
+      }
+
+      function applyTheme() {
+        try {
+          document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+          const meta = document.getElementById('themeColorMeta');
+          if (meta) {
+            meta.setAttribute('content', state.darkMode ? '#131b24' : '#06c167');
+          }
+          const iconHolder = document.getElementById('themeIconSvg');
+          if (iconHolder) {
+            iconHolder.innerHTML = state.darkMode
+              ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+              : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+          }
+        } catch (err) {}
+      }
+
+      function updateDynamicManifest() {
+        try {
+          if (manifestUrl) {
+            URL.revokeObjectURL(manifestUrl);
+            manifestUrl = null;
+          }
+          const existing = document.getElementById('dynamicManifest');
+          if (existing && existing.parentNode) {
+            existing.parentNode.removeChild(existing);
+          }
+
+          const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' rx='24' fill='%2306c167'/><path d='M24 38h48l-4 34a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6l-4-34z' fill='%23ffffff'/><path d='M36 38v-7a12 12 0 0 1 24 0v7' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' fill='none'/><circle cx='69' cy='68' r='15' fill='%230f172a'/><path d='M63 68.3l4.1 4.1 8-8.2' stroke='%234ade80' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>`;
+          const manifest = {
+            name: 'UE稼働チェック',
+            short_name: 'UE稼働チェック',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            background_color: state.darkMode ? '#0b0f14' : '#f3f7f5',
+            theme_color: state.darkMode ? '#131b24' : '#06c167',
+            icons: [
+              {
+                src: `data:image/svg+xml,${iconSvg}`,
+                sizes: '96x96',
+                type: 'image/svg+xml',
+                purpose: 'any'
+              }
+            ]
+          };
+
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          manifestUrl = URL.createObjectURL(blob);
+          const link = document.createElement('link');
+          link.id = 'dynamicManifest';
+          link.rel = 'manifest';
+          link.href = manifestUrl;
+          document.head.appendChild(link);
+        } catch (err) {}
+      }
+
+      function showSnackbar(text, onUndo) {
+        try {
+          const bar = document.getElementById('snackbar');
+          const msg = document.getElementById('snackbarText');
+          const undoBtn = document.getElementById('snackbarUndoBtn');
+          if (!bar || !msg || !undoBtn) return;
+
+          if (snackbarTimeout) {
+            clearTimeout(snackbarTimeout);
+            snackbarTimeout = null;
+          }
+
+          msg.textContent = text;
+          undoAction = typeof onUndo === 'function' ? onUndo : null;
+          undoBtn.classList.toggle('hidden', !undoAction);
+          bar.classList.remove('hidden');
+
+          snackbarTimeout = setTimeout(() => {
+            bar.classList.add('hidden');
+            undoAction = null;
+            snackbarTimeout = null;
+          }, 4500);
+        } catch (err) {}
+      }
+
+      function renderHeaderAndWeatherToggle() {
+        try {
+          const badge = document.getElementById('todayBadge');
+          if (badge) badge.textContent = formatTodayBadge();
+
+          const weatherBody = document.getElementById('weatherCollapsibleBody');
+          const weatherBtn = document.getElementById('weatherCollapseBtn');
+          if (weatherBody) weatherBody.classList.toggle('hidden', !state.weatherExpanded);
+          if (weatherBtn) {
+            weatherBtn.setAttribute('aria-expanded', String(Boolean(state.weatherExpanded)));
+            weatherBtn.textContent = state.weatherExpanded ? '▴' : '▾';
+          }
+        } catch (err) {}
+      }
+
+      function renderProgress() {
+        try {
+          const total = state.items.length;
+          const done = state.items.filter(i => i.checked).length;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+          const countEl = document.getElementById('progressCount');
+          const pctEl = document.getElementById('progressPercent');
+          const fillEl = document.getElementById('progressFill');
+          const incompleteBtn = document.getElementById('toggleIncompleteOnlyBtn');
+          const incompleteLabel = document.getElementById('toggleIncompleteOnlyLabel');
+
+          if (countEl) countEl.textContent = `${done} / ${total}`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (fillEl) fillEl.style.width = `${pct}%`;
+          if (incompleteBtn) {
+            incompleteBtn.classList.toggle('primary', Boolean(state.incompleteOnly));
+            incompleteBtn.setAttribute('aria-pressed', String(Boolean(state.incompleteOnly)));
+          }
+          if (incompleteLabel) {
+            incompleteLabel.textContent = '未完了のみ表示する';
+          }
+        } catch (err) {}
+      }
+
+      function renderFilterChips() {
+        try {
+          const bar = document.getElementById('filterChipBar');
+          if (!bar) return;
+          bar.innerHTML = '';
+
+          const dotColors = {
+            '配達バッグ・緩衝材': '#ea580c',
+            'ガジェット': '#0284c7',
+            'ウエア類': '#7c3aed',
+            '車両・安全': '#059669',
+            '雨天・悪天候稼働用': '#0891b2',
+            '現金稼働用': '#ca8a04',
+            'その他': '#64748b'
+          };
+
+          FILTER_CHIPS.forEach(label => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `filter-chip${state.selectedFilter === label ? ' active' : ''}`;
+
+            if (dotColors[label]) {
+              const dot = document.createElement('span');
+              dot.className = 'filter-chip-dot';
+              dot.style.background = dotColors[label];
+              btn.appendChild(dot);
+            }
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = label;
+            btn.appendChild(textSpan);
+
+            btn.addEventListener('click', () => {
+              state.selectedFilter = label;
+              saveState();
+              renderFilterChips();
+              renderChecklist();
+            });
+            bar.appendChild(btn);
+          });
+        } catch (err) {}
+      }
+
+      function getVisibleItems() {
+        if (!Array.isArray(state.items) || state.items.length === 0) {
+          state.items = createDefaultItems();
+        }
+        const activeFilter = FILTER_CHIPS.includes(state.selectedFilter) ? state.selectedFilter : '全て';
+        let list = activeFilter === '全て'
+          ? state.items
+          : state.items.filter(item => normalizeCategory(item.category) === activeFilter);
+        if (state.incompleteOnly) {
+          list = list.filter(item => !item.checked);
+        }
+        return list;
+      }
+
+      function moveItemRelative(sourceId, targetId, placeAfter) {
+        if (!sourceId || !targetId || sourceId === targetId) return false;
+        const fromIdx = state.items.findIndex(i => i.id === sourceId);
+        const toIdx = state.items.findIndex(i => i.id === targetId);
+        if (fromIdx === -1 || toIdx === -1) return false;
+
+        const [moved] = state.items.splice(fromIdx, 1);
+        let insertIdx = state.items.findIndex(i => i.id === targetId);
+        if (insertIdx === -1) {
+          state.items.push(moved);
+        } else {
+          if (placeAfter) insertIdx += 1;
+          state.items.splice(insertIdx, 0, moved);
+        }
+
+        saveState();
+        renderChecklist();
+        return true;
+      }
+
+      function renderChecklist() {
+        try {
+          const listEl = document.getElementById('checklistContainer');
+          const emptyBox = document.getElementById('emptyStateBox');
+          const emptyText = document.getElementById('emptyStateText');
+          const countLabel = document.getElementById('visibleCountLabel');
+          const hintLabel = document.getElementById('reorderHintLabel');
+          if (!listEl || !emptyBox) return;
+
+          listEl.style.display = 'flex';
+
+          const visible = getVisibleItems();
+          const isAllView = state.selectedFilter === '全て';
+
+          if (countLabel) {
+            countLabel.textContent = `${visible.length}件`;
+          }
+          if (hintLabel) {
+            hintLabel.textContent = isAllView
+              ? '左端「⋮⋮」をドラッグして並び替え'
+              : '「全て」で全体の並び替えが可能';
+          }
+
+          listEl.innerHTML = '';
+
+          if (visible.length === 0) {
+            emptyBox.classList.remove('hidden');
+            if (emptyText) {
+              emptyText.textContent = state.incompleteOnly
+                ? '未完了の持ち物はありません。'
+                : (isAllView
+                  ? '持ち物がありません。初期リストを復元できます。'
+                  : `「${state.selectedFilter}」の持ち物はありません。`);
+            }
+            return;
+          }
+
+          emptyBox.classList.add('hidden');
+
+          visible.forEach(item => {
+            const row = document.createElement('div');
+            row.className = `checklist-item${item.checked ? ' is-checked' : ''}`;
+            row.dataset.id = item.id;
+            row.draggable = true;
+
+            const handle = document.createElement('button');
+            handle.type = 'button';
+            handle.className = 'drag-handle';
+            handle.setAttribute('aria-label', 'ドラッグして並び替え');
+            handle.title = 'ドラッグして並び替え';
+            handle.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.4"/><circle cx="11" cy="3.5" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12.5" r="1.4"/><circle cx="11" cy="12.5" r="1.4"/></svg>';
+
+            const checkBtn = document.createElement('button');
+            checkBtn.type = 'button';
+            checkBtn.className = `check-box-btn${item.checked ? ' checked' : ''}`;
+            checkBtn.setAttribute('aria-label', item.checked ? 'チェックを外す' : 'チェックを入れる');
+            checkBtn.innerHTML = item.checked
+              ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+              : '';
+
+            const onToggle = () => {
+              const target = state.items.find(x => x.id === item.id);
+              if (!target) return;
+              target.checked = !target.checked;
+              saveState();
+              renderProgress();
+              renderChecklist();
+            };
+
+            checkBtn.addEventListener('click', onToggle);
+
+            const body = document.createElement('div');
+            body.className = 'item-body';
+            body.addEventListener('click', onToggle);
+
+            const titleRow = document.createElement('div');
+            titleRow.className = 'item-title-row';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = `item-name${item.checked ? ' checked' : ''}`;
+            nameSpan.textContent = item.name;
+
+            const itemCat = normalizeCategory(item.category);
+            const badge = document.createElement('span');
+            badge.className = 'cat-badge';
+            badge.setAttribute('data-cat', itemCat);
+            badge.textContent = itemCat;
+
+            titleRow.appendChild(nameSpan);
+            titleRow.appendChild(badge);
+            body.appendChild(titleRow);
+
+            if (item.note) {
+              const noteDiv = document.createElement('div');
+              noteDiv.className = 'item-note';
+              noteDiv.textContent = item.note;
+              body.appendChild(noteDiv);
+            }
+
+            // Edit button right next to Delete (trash) button
+            const actions = document.createElement('div');
+            actions.className = 'item-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'row-action-btn';
+            editBtn.setAttribute('aria-label', '修正');
+            editBtn.title = '修正';
+            editBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+            editBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openEditChecklistModal(item.id);
+            });
+            actions.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'row-action-btn delete';
+            delBtn.setAttribute('aria-label', '削除');
+            delBtn.title = '削除';
+            delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const idx = state.items.findIndex(x => x.id === item.id);
+              if (idx === -1) return;
+              const snapshot = JSON.parse(JSON.stringify(state.items));
+              const removedTitle = state.items[idx].name;
+              state.items.splice(idx, 1);
+              saveState();
+              renderProgress();
+              renderChecklist();
+              showSnackbar(`「${removedTitle}」を削除しました`, () => {
+                state.items = snapshot;
+                saveState();
+                renderProgress();
+                renderChecklist();
               });
             });
-            state.lastDate = today;
-            saveState();
-            setTimeout(() => showSnackbar('新しい日になったためチェックをリセットしました', false), 350);
-          } else {
-            state.lastDate = today;
-            saveState();
+            actions.appendChild(delBtn);
+
+            // HTML5 drag-and-drop
+            row.addEventListener('dragstart', (e) => {
+              row.classList.add('dragging');
+              listEl.dataset.dragId = item.id;
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                try {
+                  e.dataTransfer.setData('text/plain', item.id);
+                } catch (err) {}
+              }
+            });
+
+            row.addEventListener('dragover', (e) => {
+              e.preventDefault();
+              const sourceId = listEl.dataset.dragId;
+              if (!sourceId || sourceId === item.id) return;
+              const rect = row.getBoundingClientRect();
+              const after = e.clientY > rect.top + rect.height / 2;
+              row.classList.toggle('drop-target-top', !after);
+              row.classList.toggle('drop-target-bottom', after);
+            });
+
+            row.addEventListener('dragleave', () => {
+              row.classList.remove('drop-target-top', 'drop-target-bottom');
+            });
+
+            row.addEventListener('drop', (e) => {
+              e.preventDefault();
+              row.classList.remove('drop-target-top', 'drop-target-bottom');
+              const sourceId = listEl.dataset.dragId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+              const rect = row.getBoundingClientRect();
+              const after = e.clientY > rect.top + rect.height / 2;
+              moveItemRelative(sourceId, item.id, after);
+            });
+
+            row.addEventListener('dragend', () => {
+              row.classList.remove('dragging');
+              listEl.querySelectorAll('.checklist-item').forEach(el => {
+                el.classList.remove('drop-target-top', 'drop-target-bottom');
+              });
+              delete listEl.dataset.dragId;
+            });
+
+            // Touch / pointer drag on left handle (⋮⋮)
+            handle.addEventListener('pointerdown', (e) => {
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              e.preventDefault();
+              try {
+                handle.setPointerCapture(e.pointerId);
+              } catch (err) {}
+
+              row.classList.add('dragging');
+              let targetId = null;
+              let placeAfter = false;
+
+              const onMove = (ev) => {
+                if (ev.pointerId !== e.pointerId) return;
+                if (ev.cancelable) ev.preventDefault();
+
+                targetId = null;
+                placeAfter = false;
+                const rows = Array.from(listEl.querySelectorAll('.checklist-item'));
+                rows.forEach(r => {
+                  r.classList.remove('drop-target-top', 'drop-target-bottom');
+                  const rid = r.dataset.id;
+                  if (!rid || rid === item.id) return;
+                  const rect = r.getBoundingClientRect();
+                  if (ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+                    targetId = rid;
+                    placeAfter = ev.clientY > rect.top + rect.height / 2;
+                    r.classList.toggle('drop-target-top', !placeAfter);
+                    r.classList.toggle('drop-target-bottom', placeAfter);
+                  }
+                });
+              };
+
+              const onEnd = (ev) => {
+                if (ev.pointerId !== e.pointerId) return;
+                handle.removeEventListener('pointermove', onMove);
+                handle.removeEventListener('pointerup', onEnd);
+                handle.removeEventListener('pointercancel', onEnd);
+                try {
+                  if (handle.hasPointerCapture(e.pointerId)) {
+                    handle.releasePointerCapture(e.pointerId);
+                  }
+                } catch (err) {}
+
+                row.classList.remove('dragging');
+                listEl.querySelectorAll('.checklist-item').forEach(r => {
+                  r.classList.remove('drop-target-top', 'drop-target-bottom');
+                });
+
+                if (targetId) {
+                  moveItemRelative(item.id, targetId, placeAfter);
+                }
+              };
+
+              handle.addEventListener('pointermove', onMove, { passive: false });
+              handle.addEventListener('pointerup', onEnd);
+              handle.addEventListener('pointercancel', onEnd);
+            });
+
+            row.appendChild(handle);
+            row.appendChild(checkBtn);
+            row.appendChild(body);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          const emptyBox = document.getElementById('emptyStateBox');
+          const emptyText = document.getElementById('emptyStateText');
+          if (emptyBox && emptyText) {
+            emptyText.textContent = '表示中に問題が発生しました。初期リストを復元できます。';
+            emptyBox.classList.remove('hidden');
           }
         }
-      } catch (err) {
-        console.warn('Failed to parse saved state, falling back to defaults:', err);
-        state.itemsByScene = cloneDefaultItems();
-      }
-    }
-
-    function applyTheme() {
-      const root = document.documentElement;
-      const icon = document.getElementById('themeIcon');
-      if (state.darkMode) {
-        root.classList.add('dark');
-        icon.textContent = 'light_mode';
-      } else {
-        root.classList.remove('dark');
-        icon.textContent = 'dark_mode';
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderSceneTabs() {
-      const container = document.getElementById('sceneTabs');
-      container.innerHTML = '';
-
-      SCENES.forEach(scene => {
-        const active = state.activeScene === scene.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', String(active));
-        btn.className = `shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition active:scale-95 ${
-          active
-            ? 'bg-ue-primary text-white dark:bg-ue-darkPrimary dark:text-slate-950'
-            : 'bg-slate-200/75 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-        }`;
-        btn.innerHTML = `
-          <span class="material-symbols-rounded text-[15px]">${scene.icon}</span>
-          <span>${scene.label}</span>
-        `;
-        btn.addEventListener('click', () => {
-          state.activeScene = scene.id;
-          state.activeCategory = 'all';
-          saveState();
-          renderAll();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function renderCategoryChips() {
-      const container = document.getElementById('categoryChips');
-      container.innerHTML = '';
-
-      const options = [{ id: 'all', label: 'すべて' }, ...Object.values(CATEGORIES)];
-      options.forEach(opt => {
-        const active = state.activeCategory === opt.id;
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition active:scale-95 ${
-          active
-            ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
-            : 'bg-white dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
-        }`;
-        chip.textContent = opt.label;
-        chip.addEventListener('click', () => {
-          state.activeCategory = opt.id;
-          saveState();
-          renderCategoryChips();
-          renderChecklist();
-        });
-        container.appendChild(chip);
-      });
-    }
-
-    function updateProgress() {
-      const items = state.itemsByScene[state.activeScene] || [];
-      const total = items.length;
-      const done = items.filter(i => i.checked).length;
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-
-      document.getElementById('progressRatio').textContent = `${done}/${total}`;
-      document.getElementById('progressPercent').textContent = `${pct}%`;
-      document.getElementById('progressBar').style.width = `${pct}%`;
-
-      const msgEl = document.getElementById('progressMessage');
-      if (total === 0) {
-        msgEl.textContent = '項目を追加してチェックを始めましょう';
-      } else if (done === total) {
-        msgEl.textContent = '全項目チェック完了！稼働準備OKです';
-      } else {
-        msgEl.textContent = `残り ${total - done} 項目を確認しましょう`;
-      }
-    }
-
-    function updateFilterButtons() {
-      const btn = document.getElementById('incompleteOnlyBtn');
-      const icon = document.getElementById('incompleteIcon');
-      const label = document.getElementById('incompleteLabel');
-
-      if (state.incompleteOnly) {
-        btn.className = 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition active:scale-98 bg-ue-primary text-white dark:bg-ue-darkPrimary dark:text-slate-950 border-transparent';
-        icon.classList.remove('icon-outline');
-        label.textContent = '未完了のみ表示中';
-      } else {
-        btn.className = 'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition active:scale-98 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
-        icon.classList.add('icon-outline');
-        label.textContent = '未完了のみ';
-      }
-    }
-
-    function renderChecklist() {
-      const container = document.getElementById('checklistContainer');
-      const emptyEl = document.getElementById('emptyState');
-      const emptyTextEl = document.getElementById('emptyStateText');
-      const countLabel = document.getElementById('visibleCountLabel');
-
-      const allItems = state.itemsByScene[state.activeScene] || [];
-      const filtered = allItems.filter(item => {
-        const matchCat = state.activeCategory === 'all' || item.category === state.activeCategory;
-        const matchIncomplete = !state.incompleteOnly || !item.checked;
-        return matchCat && matchIncomplete;
-      });
-
-      countLabel.textContent = `(${filtered.length}/${allItems.length})`;
-      container.innerHTML = '';
-
-      if (filtered.length === 0) {
-        emptyEl.classList.remove('hidden');
-        emptyTextEl.textContent = state.incompleteOnly
-          ? '未完了のチェック項目はありません'
-          : '該当するチェック項目がありません';
-        return;
       }
 
-      emptyEl.classList.add('hidden');
-
-      filtered.forEach(item => {
-        const cat = CATEGORIES[item.category] || CATEGORIES.bag;
-        const row = document.createElement('div');
-        row.className = `rounded-xl border px-2 py-1.5 sm:px-2.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0 transition ${
-          item.checked
-            ? 'bg-slate-100/80 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 opacity-75'
-            : 'bg-ue-card dark:bg-ue-cardDark border-slate-200/80 dark:border-slate-800'
-        }`;
-
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'flex-1 flex items-center gap-2 text-left min-w-0 py-0.5 active:scale-[0.99] transition';
-        toggleBtn.innerHTML = `
-          <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
-            item.checked
-              ? 'bg-ue-primary dark:bg-ue-darkPrimary text-white dark:text-slate-950'
-              : 'border-2 border-slate-300 dark:border-slate-600'
-          }">
-            ${item.checked ? '<span class="material-symbols-rounded text-[15px]">check</span>' : ''}
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="flex items-center gap-1 min-w-0">
-              <span class="text-xs font-bold truncate ${
-                item.checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'
-              }">${escapeHtml(item.name)}</span>
-              ${item.essential && !item.checked
-                ? '<span class="shrink-0 text-[10px] font-bold px-1 py-0.2 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">必須</span>'
-                : ''}
-            </span>
-            <span class="flex items-center gap-1.5 mt-0.5 min-w-0">
-              <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.2 rounded ${cat.badgeClass}">${cat.label}</span>
-              ${item.note
-                ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.note)}</span>`
-                : ''}
-            </span>
-          </span>
-        `;
-        toggleBtn.addEventListener('click', () => {
-          item.checked = !item.checked;
-          saveState();
-          renderChecklist();
-          updateProgress();
-        });
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.setAttribute('aria-label', `${item.name}を編集`);
-        editBtn.className = 'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition';
-        editBtn.innerHTML = '<span class="material-symbols-rounded icon-outline text-[17px]">edit</span>';
-        editBtn.addEventListener('click', () => openItemModal(item));
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.setAttribute('aria-label', `${item.name}を削除`);
-        delBtn.className = 'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition';
-        delBtn.innerHTML = '<span class="material-symbols-rounded icon-outline text-[17px]">delete</span>';
-        delBtn.addEventListener('click', () => deleteItemById(item.id));
-
-        row.appendChild(toggleBtn);
-        row.appendChild(editBtn);
-        row.appendChild(delBtn);
-        container.appendChild(row);
-      });
-    }
-
-    function deleteItemById(itemId) {
-      const list = state.itemsByScene[state.activeScene];
-      const idx = list.findIndex(i => i.id === itemId);
-      if (idx === -1) return;
-
-      const [removed] = list.splice(idx, 1);
-      undoSnapshot = {
-        type: 'single_delete',
-        sceneId: state.activeScene,
-        index: idx,
-        item: removed
-      };
-      saveState();
-      renderAll();
-      showSnackbar(`「${removed.name}」を削除しました`, true);
-    }
-
-    function resetCurrentSceneChecks() {
-      const list = state.itemsByScene[state.activeScene];
-      if (!list || !list.some(i => i.checked)) {
-        showSnackbar('リセットするチェックがありません', false);
-        return;
+      // Open-Meteo weather helpers (Fixed to Suginami City)
+      function describeWeatherCode(code) {
+        const c = Number(code);
+        if (c === 0) return { label: '快晴', symbol: '☀️' };
+        if (c === 1 || c === 2) return { label: '晴れ時々くもり', symbol: '⛅' };
+        if (c === 3) return { label: 'くもり', symbol: '☁️' };
+        if (c === 45 || c === 48) return { label: '霧', symbol: '🌫️' };
+        if ([51, 53, 55, 56, 57].includes(c)) return { label: '霧雨', symbol: '🌦️' };
+        if ([61, 63, 65, 66, 67, 80, 81, 82].includes(c)) return { label: '雨', symbol: '🌧️' };
+        if ([71, 73, 75, 77, 85, 86].includes(c)) return { label: '雪', symbol: '❄️' };
+        if ([95, 96, 99].includes(c)) return { label: '雷雨', symbol: '⛈️' };
+        return { label: '変わりやすい天気', symbol: '⛅' };
       }
 
-      undoSnapshot = {
-        type: 'reset_checks',
-        sceneId: state.activeScene,
-        previousChecks: list.map(i => ({ id: i.id, checked: i.checked }))
-      };
+      async function fetchWeather() {
+        const locEl = document.getElementById('weatherLocNameText');
+        const condEl = document.getElementById('weatherCondText');
+        const hourlyGrid = document.getElementById('weatherHourlyGrid');
+        if (locEl) locEl.textContent = SUGINAMI_WEATHER.name;
 
-      list.forEach(i => { i.checked = false; });
-      saveState();
-      renderAll();
-      showSnackbar('チェックをリセットしました', true);
-    }
+        let timer = null;
+        try {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          if (controller) {
+            timer = setTimeout(() => controller.abort(), 7500);
+          }
 
-    function showSnackbar(message, canUndo = false) {
-      const bar = document.getElementById('snackbar');
-      const msgEl = document.getElementById('snackbarMessage');
-      const undoBtn = document.getElementById('snackbarUndoBtn');
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${SUGINAMI_WEATHER.lat}&longitude=${SUGINAMI_WEATHER.lon}&current=temperature_2m,precipitation_probability,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=2`;
 
-      msgEl.textContent = message;
-      if (canUndo && undoSnapshot) {
-        undoBtn.classList.remove('hidden');
-      } else {
-        undoBtn.classList.add('hidden');
-      }
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (timer) clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      bar.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
-      clearTimeout(snackbarTimer);
-      snackbarTimer = setTimeout(() => {
-        bar.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-      }, 3600);
-    }
+          const data = await res.json();
+          const current = data.current || {};
+          const daily = data.daily || {};
+          const hourly = data.hourly || {};
 
-    function applyUndo() {
-      if (!undoSnapshot) return;
-      const snap = undoSnapshot;
-      undoSnapshot = null;
+          const info = describeWeatherCode(current.weather_code);
+          const tempNow = Number.isFinite(Number(current.temperature_2m)) ? Math.round(Number(current.temperature_2m)) : '--';
+          const popNow = Number.isFinite(Number(current.precipitation_probability)) ? Math.round(Number(current.precipitation_probability)) : 0;
+          const hi = Array.isArray(daily.temperature_2m_max) && daily.temperature_2m_max[0] !== undefined
+            ? Math.round(Number(daily.temperature_2m_max[0]))
+            : '--';
+          const lo = Array.isArray(daily.temperature_2m_min) && daily.temperature_2m_min[0] !== undefined
+            ? Math.round(Number(daily.temperature_2m_min[0]))
+            : '--';
 
-      if (snap.type === 'single_delete') {
-        const list = state.itemsByScene[snap.sceneId];
-        if (list) {
-          const insertAt = Math.min(snap.index, list.length);
-          list.splice(insertAt, 0, snap.item);
+          const symEl = document.getElementById('weatherSymbol');
+          const tempEl = document.getElementById('weatherTempText');
+          const popEl = document.getElementById('weatherPopText');
+          const hiloEl = document.getElementById('weatherHiLoText');
+
+          if (symEl) symEl.textContent = info.symbol;
+          if (tempEl) tempEl.textContent = `${tempNow}°C`;
+          if (condEl) condEl.textContent = info.label;
+          if (popEl) popEl.textContent = `降水 ${popNow}%`;
+          if (hiloEl) hiloEl.textContent = `最高 ${hi}° / 最低 ${lo}°`;
+
+          // Populate strictly 4 slots in one single horizontal row
+          if (hourlyGrid && Array.isArray(hourly.time)) {
+            const nowMs = Date.now();
+            const slots = [];
+            for (let i = 0; i < hourly.time.length && slots.length < 4; i++) {
+              const tMs = new Date(hourly.time[i]).getTime();
+              if (!Number.isFinite(tMs) || tMs < nowMs - 20 * 60 * 1000) continue;
+              if (slots.length === 0 || (tMs - slots[slots.length - 1].ms) >= 2.5 * 3600 * 1000) {
+                const dt = new Date(tMs);
+                slots.push({
+                  ms: tMs,
+                  timeLabel: `${dt.getHours()}時`,
+                  temp: Number.isFinite(Number(hourly.temperature_2m && hourly.temperature_2m[i])) ? Math.round(Number(hourly.temperature_2m[i])) : '--',
+                  pop: Number.isFinite(Number(hourly.precipitation_probability && hourly.precipitation_probability[i])) ? Math.round(Number(hourly.precipitation_probability[i])) : 0,
+                  info: describeWeatherCode(hourly.weather_code && hourly.weather_code[i])
+                });
+              }
+            }
+
+            if (slots.length > 0) {
+              hourlyGrid.innerHTML = '';
+              slots.slice(0, 4).forEach(s => {
+                const cell = document.createElement('div');
+                cell.className = 'hourly-slot';
+                cell.innerHTML = `<span class="hourly-time">${s.timeLabel}</span><span class="hourly-icon">${s.info.symbol}</span><span class="hourly-temp">${s.temp}°</span><span class="hourly-pop">💧${s.pop}%</span>`;
+                hourlyGrid.appendChild(cell);
+              });
+            }
+          }
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+          if (condEl) condEl.textContent = '予報を取得できませんでした';
+          if (hourlyGrid && hourlyGrid.children.length === 0) {
+            hourlyGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:11px;color:var(--text-muted);padding:4px 0;">通信状況を確認して ↻ で再取得</div>';
+          }
         }
-      } else if (snap.type === 'reset_checks') {
-        const list = state.itemsByScene[snap.sceneId];
-        if (list) {
-          const map = new Map(snap.previousChecks.map(x => [x.id, x.checked]));
-          list.forEach(item => {
-            if (map.has(item.id)) item.checked = map.get(item.id);
-          });
-        }
-      } else if (snap.type === 'restore_preset') {
-        state.itemsByScene[snap.sceneId] = snap.previousItems;
       }
 
-      saveState();
-      renderAll();
-      document.getElementById('snackbar').classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-    }
-
-    function openSheet(modalId, backdropId, panelId) {
-      const modal = document.getElementById(modalId);
-      const backdrop = document.getElementById(backdropId);
-      const panel = document.getElementById(panelId);
-
-      modal.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-y-full');
-      });
-    }
-
-    function closeSheet(modalId, backdropId, panelId) {
-      const modal = document.getElementById(modalId);
-      const backdrop = document.getElementById(backdropId);
-      const panel = document.getElementById(panelId);
-
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-y-full');
-      setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 220);
-    }
-
-    function populateCategorySelect(selectedId = 'bag') {
-      const select = document.getElementById('itemCategorySelect');
-      select.innerHTML = '';
-      Object.values(CATEGORIES).forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat.id;
-        opt.textContent = cat.label;
-        if (cat.id === selectedId) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    function openItemModal(item = null) {
-      const titleEl = document.getElementById('itemModalTitle');
-      const idEl = document.getElementById('editItemId');
-      const nameEl = document.getElementById('itemNameInput');
-      const noteEl = document.getElementById('itemNoteInput');
-      const essentialEl = document.getElementById('itemEssentialInput');
-      const delBtn = document.getElementById('deleteItemBtn');
-
-      if (item) {
-        titleEl.textContent = '持ち物を編集';
-        idEl.value = item.id;
-        nameEl.value = item.name;
-        noteEl.value = item.note || '';
-        essentialEl.checked = Boolean(item.essential);
-        populateCategorySelect(item.category || 'bag');
-        delBtn.classList.remove('hidden');
-      } else {
-        titleEl.textContent = '持ち物を追加';
-        idEl.value = '';
-        nameEl.value = '';
-        noteEl.value = '';
-        essentialEl.checked = false;
-        populateCategorySelect(state.activeCategory !== 'all' ? state.activeCategory : 'bag');
-        delBtn.classList.add('hidden');
+      // Modal & backup helpers
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
       }
 
-      openSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel');
-      setTimeout(() => nameEl.focus(), 230);
-    }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
 
-    function renderAll() {
-      document.getElementById('dateBadge').textContent = formatJapaneseDateBadge();
-      document.getElementById('autoResetCheckbox').checked = state.autoResetDaily;
-      document.getElementById('cashMemoInput').value = state.cashMemo;
-      applyTheme();
-      renderSceneTabs();
-      renderCategoryChips();
-      updateFilterButtons();
-      renderChecklist();
-      updateProgress();
-    }
+      function openEditChecklistModal(itemId) {
+        const target = state.items.find(it => it.id === itemId);
+        if (!target) return;
 
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderAll();
+        const nameInput = document.getElementById('editChecklistNameInput');
+        const catSelect = document.getElementById('editChecklistCategorySelect');
+        const noteInput = document.getElementById('editChecklistNoteInput');
+        if (!nameInput || !catSelect || !noteInput) return;
 
-      // Theme toggle
-      document.getElementById('toggleThemeBtn').addEventListener('click', () => {
-        state.darkMode = !state.darkMode;
+        editingTargetId = target.id;
+        nameInput.value = target.name;
+        noteInput.value = target.note || '';
+
+        catSelect.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          catSelect.appendChild(opt);
+        });
+        catSelect.value = normalizeCategory(target.category);
+
+        openModal('editChecklistModal');
+        setTimeout(() => {
+          nameInput.focus();
+          nameInput.select();
+        }, 20);
+      }
+
+      function restoreDefaultsWithUndo() {
+        const snapshot = JSON.parse(JSON.stringify(state.items));
+        state.items = createDefaultItems();
+        state.selectedFilter = '全て';
         saveState();
-        applyTheme();
-      });
-
-      // Cash memo sheet
-      document.getElementById('openCashBtn').addEventListener('click', () => {
-        document.getElementById('cashMemoInput').value = state.cashMemo;
-        openSheet('cashModal', 'cashModalBackdrop', 'cashModalPanel');
-      });
-
-      // Settings sheet
-      document.getElementById('openSettingsBtn').addEventListener('click', () => {
-        document.getElementById('autoResetCheckbox').checked = state.autoResetDaily;
-        openSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel');
-      });
-
-      // Inline add button
-      document.getElementById('addItemBtn').addEventListener('click', () => openItemModal(null));
-
-      // Bottom bar controls
-      document.getElementById('incompleteOnlyBtn').addEventListener('click', () => {
-        state.incompleteOnly = !state.incompleteOnly;
-        saveState();
-        updateFilterButtons();
+        renderFilterChips();
+        renderProgress();
         renderChecklist();
-      });
+        showSnackbar('初期リストを復元しました', () => {
+          state.items = snapshot;
+          saveState();
+          renderProgress();
+          renderChecklist();
+        });
+      }
 
-      document.getElementById('resetChecksBtn').addEventListener('click', resetCurrentSceneChecks);
+      function resetAllChecksWithUndo() {
+        if (!state.items.some(i => i.checked)) {
+          showSnackbar('リセットするチェックはありません');
+          return;
+        }
+        const snapshot = JSON.parse(JSON.stringify(state.items));
+        state.items = state.items.map(i => ({ ...i, checked: false }));
+        saveState();
+        renderProgress();
+        renderChecklist();
+        showSnackbar('チェックをリセットしました', () => {
+          state.items = snapshot;
+          saveState();
+          renderProgress();
+          renderChecklist();
+        });
+      }
 
-      // Snackbar undo button
-      document.getElementById('snackbarUndoBtn').addEventListener('click', applyUndo);
+      function buildBackupJson() {
+        return JSON.stringify({
+          version: 15,
+          exportedAt: new Date().toISOString(),
+          selectedFilter: state.selectedFilter,
+          darkMode: state.darkMode,
+          dailyAutoReset: state.dailyAutoReset,
+          items: state.items
+        }, null, 2);
+      }
 
-      // Item form submission
-      document.getElementById('itemForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('editItemId').value;
-        const name = document.getElementById('itemNameInput').value.trim();
-        const note = document.getElementById('itemNoteInput').value.trim();
-        const category = document.getElementById('itemCategorySelect').value;
-        const essential = document.getElementById('itemEssentialInput').checked;
-
-        if (!name) return;
-
-        const list = state.itemsByScene[state.activeScene];
-        if (id) {
-          const existing = list.find(i => i.id === id);
-          if (existing) {
-            existing.name = name;
-            existing.note = note;
-            existing.category = category;
-            existing.essential = essential;
-          }
-          showSnackbar('項目を更新しました', false);
-        } else {
-          list.push({
-            id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name,
-            note,
-            category,
-            essential,
-            checked: false
+      function bindEvents() {
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-close-modal');
+            if (target) closeModal(target);
           });
-          showSnackbar(`「${name}」を追加しました`, false);
+        });
+
+        const settingsBackdrop = document.getElementById('settingsModal');
+        if (settingsBackdrop) {
+          settingsBackdrop.addEventListener('click', (e) => {
+            if (e.target === settingsBackdrop) closeModal('settingsModal');
+          });
         }
 
-        saveState();
-        renderAll();
-        closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel');
-      });
+        const editBackdrop = document.getElementById('editChecklistModal');
+        if (editBackdrop) {
+          editBackdrop.addEventListener('click', (e) => {
+            if (e.target === editBackdrop) closeModal('editChecklistModal');
+          });
+        }
 
-      // Delete inside edit sheet
-      document.getElementById('deleteItemBtn').addEventListener('click', () => {
-        const id = document.getElementById('editItemId').value;
-        closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel');
-        if (id) deleteItemById(id);
-      });
+        const saveEditBtn = document.getElementById('saveChecklistEditBtn');
+        const editNameInput = document.getElementById('editChecklistNameInput');
+        const editCatSelect = document.getElementById('editChecklistCategorySelect');
+        const editNoteInput = document.getElementById('editChecklistNoteInput');
 
-      // Cash memo auto-save
-      document.getElementById('cashMemoInput').addEventListener('input', (e) => {
-        state.cashMemo = e.target.value;
-        saveState();
-      });
+        const commitChecklistEdit = () => {
+          if (!editNameInput || !editingTargetId) return;
+          const nextName = String(editNameInput.value || '').trim();
+          if (!nextName) {
+            showSnackbar('項目名を入力してください');
+            editNameInput.focus();
+            return;
+          }
+          const target = state.items.find(it => it.id === editingTargetId);
+          if (!target) return;
 
-      // Settings controls
-      document.getElementById('autoResetCheckbox').addEventListener('change', (e) => {
-        state.autoResetDaily = e.target.checked;
-        state.lastDate = getTodayString();
-        saveState();
-        showSnackbar(state.autoResetDaily ? '日次自動リセットを有効にしました' : '日次自動リセットを無効にしました', false);
-      });
+          const prevSnapshot = {
+            name: target.name,
+            category: target.category,
+            note: target.note
+          };
 
-      document.getElementById('resetPresetsBtn').addEventListener('click', () => {
-        const sceneId = state.activeScene;
-        const prev = JSON.parse(JSON.stringify(state.itemsByScene[sceneId] || []));
-        undoSnapshot = {
-          type: 'restore_preset',
-          sceneId,
-          previousItems: prev
+          target.name = nextName;
+          if (editCatSelect) {
+            target.category = normalizeCategory(editCatSelect.value);
+          }
+          if (editNoteInput) {
+            target.note = String(editNoteInput.value || '').trim();
+          }
+
+          saveState();
+          renderChecklist();
+          closeModal('editChecklistModal');
+          showSnackbar(`「${nextName}」に修正しました`, () => {
+            target.name = prevSnapshot.name;
+            target.category = prevSnapshot.category;
+            target.note = prevSnapshot.note;
+            saveState();
+            renderChecklist();
+          });
         };
-        state.itemsByScene[sceneId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS[sceneId] || []));
-        saveState();
-        closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel');
-        renderAll();
-        showSnackbar('初期プリセットに復元しました', true);
-      });
 
-      // Close sheet controls
-      document.getElementById('closeItemModalBtn').addEventListener('click', () => closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel'));
-      document.getElementById('itemModalBackdrop').addEventListener('click', () => closeSheet('itemModal', 'itemModalBackdrop', 'itemModalPanel'));
+        if (saveEditBtn) {
+          saveEditBtn.addEventListener('click', commitChecklistEdit);
+        }
 
-      document.getElementById('closeCashModalBtn').addEventListener('click', () => closeSheet('cashModal', 'cashModalBackdrop', 'cashModalPanel'));
-      document.getElementById('cashModalBackdrop').addEventListener('click', () => closeSheet('cashModal', 'cashModalBackdrop', 'cashModalPanel'));
+        if (editNameInput) {
+          editNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitChecklistEdit();
+            }
+          });
+        }
 
-      document.getElementById('closeSettingsModalBtn').addEventListener('click', () => closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
-      document.getElementById('settingsModalBackdrop').addEventListener('click', () => closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
-    });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('settingsModal');
+            closeModal('editChecklistModal');
+          }
+        });
+
+        const quickResetBtn = document.getElementById('quickResetBtn');
+        if (quickResetBtn) {
+          quickResetBtn.addEventListener('click', resetAllChecksWithUndo);
+        }
+
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            state.darkMode = !state.darkMode;
+            applyTheme();
+            updateDynamicManifest();
+            saveState();
+          });
+        }
+
+        const weatherCollapseBtn = document.getElementById('weatherCollapseBtn');
+        if (weatherCollapseBtn) {
+          weatherCollapseBtn.addEventListener('click', () => {
+            state.weatherExpanded = !state.weatherExpanded;
+            saveState();
+            renderHeaderAndWeatherToggle();
+          });
+        }
+
+        const refreshBtn = document.getElementById('weatherRefreshBtn');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', () => {
+            fetchWeather();
+          });
+        }
+
+        const toggleIncompleteBtn = document.getElementById('toggleIncompleteOnlyBtn');
+        if (toggleIncompleteBtn) {
+          toggleIncompleteBtn.addEventListener('click', () => {
+            state.incompleteOnly = !state.incompleteOnly;
+            saveState();
+            renderProgress();
+            renderChecklist();
+          });
+        }
+
+        const resetBtn = document.getElementById('resetChecksBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', resetAllChecksWithUndo);
+        }
+
+        const undoBtn = document.getElementById('snackbarUndoBtn');
+        if (undoBtn) {
+          undoBtn.addEventListener('click', () => {
+            if (typeof undoAction === 'function') {
+              const fn = undoAction;
+              undoAction = null;
+              if (snackbarTimeout) {
+                clearTimeout(snackbarTimeout);
+                snackbarTimeout = null;
+              }
+              document.getElementById('snackbar').classList.add('hidden');
+              fn();
+            }
+          });
+        }
+
+        const emptyRestore = document.getElementById('emptyRestoreBtn');
+        if (emptyRestore) {
+          emptyRestore.addEventListener('click', restoreDefaultsWithUndo);
+        }
+
+        const settingsBtn = document.getElementById('settingsBtn');
+        if (settingsBtn) {
+          settingsBtn.addEventListener('click', () => {
+            const toggle = document.getElementById('dailyResetToggle');
+            if (toggle) toggle.checked = Boolean(state.dailyAutoReset);
+            openModal('settingsModal');
+          });
+        }
+
+        const dailyResetToggle = document.getElementById('dailyResetToggle');
+        if (dailyResetToggle) {
+          dailyResetToggle.addEventListener('change', (e) => {
+            state.dailyAutoReset = Boolean(e.target.checked);
+            if (applyDailyResetIfNeeded()) {
+              renderProgress();
+              renderChecklist();
+            }
+            saveState();
+          });
+        }
+
+        const exportFileBtn = document.getElementById('exportJsonFileBtn');
+        if (exportFileBtn) {
+          exportFileBtn.addEventListener('click', () => {
+            try {
+              const blob = new Blob([buildBackupJson()], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `ue-kadou-check-${getCalendarDateKey()}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              showSnackbar('JSONファイルを書き出しました');
+            } catch (err) {
+              showSnackbar('書き出しに失敗しました');
+            }
+          });
+        }
+
+        const copyJsonBtn = document.getElementById('copyJsonBtn');
+        if (copyJsonBtn) {
+          copyJsonBtn.addEventListener('click', () => {
+            const ta = document.createElement('textarea');
+            ta.value = buildBackupJson();
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              showSnackbar('JSONをクリップボードにコピーしました');
+            } catch (err) {
+              showSnackbar('コピーに失敗しました');
+            }
+            document.body.removeChild(ta);
+          });
+        }
+
+        const importBtn = document.getElementById('importJsonBtn');
+        const importInput = document.getElementById('importJsonInput');
+        if (importBtn && importInput) {
+          importBtn.addEventListener('click', () => {
+            importInput.value = '';
+            importInput.click();
+          });
+
+          importInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const parsed = JSON.parse(String((ev.target && ev.target.result) || ''));
+                if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+                const imported = extractNormalizedItems(parsed);
+                if (imported.length === 0) throw new Error('Empty items');
+
+                const snapshot = JSON.parse(JSON.stringify(state.items));
+                state.items = imported;
+
+                saveState();
+                renderFilterChips();
+                renderProgress();
+                renderChecklist();
+                closeModal('settingsModal');
+                showSnackbar('JSONから読み込みました', () => {
+                  state.items = snapshot;
+                  saveState();
+                  renderProgress();
+                  renderChecklist();
+                });
+              } catch (err) {
+                showSnackbar('JSONファイルの読み込みに失敗しました');
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+
+        const settingsRestoreBtn = document.getElementById('settingsRestoreDefaultsBtn');
+        if (settingsRestoreBtn) {
+          settingsRestoreBtn.addEventListener('click', () => {
+            closeModal('settingsModal');
+            restoreDefaultsWithUndo();
+          });
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            renderHeaderAndWeatherToggle();
+            if (applyDailyResetIfNeeded()) {
+              saveState();
+              renderProgress();
+              renderChecklist();
+            }
+          }
+        });
+      }
+
+      function init() {
+        loadState();
+        applyTheme();
+        updateDynamicManifest();
+        bindEvents();
+        renderHeaderAndWeatherToggle();
+        renderProgress();
+        renderFilterChips();
+        renderChecklist();
+        fetchWeather();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+      } else {
+        init();
+      }
+    })();
   </script>
 </body>
 </html>
