@@ -634,6 +634,49 @@
       border-color: rgba(148, 163, 184, 0.4);
     }
 
+    /* Required ('必須') badge */
+    .req-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html.dark .req-badge {
+      background: rgba(220, 38, 38, 0.26);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .req-toggle-label {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .req-toggle-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--danger);
+    }
+
     .item-note {
       font-size: 11px;
       color: var(--text-muted);
@@ -1076,6 +1119,10 @@
         </div>
         <div class="add-item-row">
           <select id="newItemCategorySelect" class="add-item-select" aria-label="カテゴリ選択"></select>
+          <label class="req-toggle-label">
+            <input id="newItemRequiredCheckbox" type="checkbox">
+            <span>必須</span>
+          </label>
           <button id="addNewItemBtn" type="button" class="add-item-submit">追加</button>
         </div>
       </div>
@@ -1130,6 +1177,11 @@
       <div class="field-group">
         <label for="editChecklistNoteInput" class="field-label">メモ（任意）</label>
         <input id="editChecklistNoteInput" type="text" class="edit-item-modal-input" placeholder="補足メモ">
+      </div>
+
+      <div class="setting-row">
+        <label for="editChecklistRequiredCheckbox" style="font-size:13px;font-weight:700;cursor:pointer;">必須項目として表示</label>
+        <input id="editChecklistRequiredCheckbox" type="checkbox" style="width:20px;height:20px;accent-color:var(--danger);">
       </div>
 
       <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
@@ -1223,20 +1275,20 @@
 
       function createDefaultItems() {
         return [
-          { id: 'bag-1', name: '配達バッグ（保冷・保温バッグ）', category: '配達バッグ・緩衝材', note: 'ファスナー・内側の清潔さを確認', checked: false },
-          { id: 'bag-2', name: '仕切り板・ドリンクホルダー・緩衝材', category: '配達バッグ・緩衝材', note: '汁漏れ・転倒防止の準備', checked: false },
-          { id: 'gad-1', name: 'スマートフォン本体', category: 'ガジェット', note: '通知・GPS・画面明るさ確認', checked: false },
-          { id: 'gad-2', name: 'モバイルバッテリー＆充電ケーブル', category: 'ガジェット', note: '満充電・ケーブル断線チェック', checked: false },
-          { id: 'gad-3', name: 'スマホホルダー', category: 'ガジェット', note: 'マウントの緩み・脱落防止確認', checked: false },
-          { id: 'wear-1', name: '稼働用ウエア・防寒/防風ジャケット', category: 'ウエア類', note: '気温・走行風に合わせて調整', checked: false },
-          { id: 'wear-2', name: '動きやすい靴・グローブ', category: 'ウエア類', note: 'ペダル・ブレーキ操作しやすさ確認', checked: false },
-          { id: 'veh-1', name: '運転免許証・自賠責・任意保険証', category: '車両・安全', note: '書類・カード携帯忘れ厳禁', checked: false },
-          { id: 'veh-2', name: '車両キー・燃料/バッテリー残量', category: '車両・安全', note: '稼働開始前の残量・灯火確認', checked: false },
-          { id: 'veh-3', name: 'ヘルメット・反射/安全装備', category: '車両・安全', note: 'あご紐・視認性チェック', checked: false },
-          { id: 'rain-1', name: 'レインウエア上下・防水シューズカバー', category: '雨天・悪天候稼働用', note: '雨天・急な天候変化に備える', checked: false },
-          { id: 'rain-2', name: 'スマホ防水カバー・バッグレインカバー', category: '雨天・悪天候稼働用', note: '浸水・雨滴誤タップ防止', checked: false },
-          { id: 'cash-1', name: 'お釣り用現金・コインケース', category: '現金稼働用', note: '千円札・小銭の枚数を事前確認', checked: false },
-          { id: 'oth-1', name: '予備ポリ袋・ウェットティッシュ', category: 'その他', note: 'こぼれ・汚れ・簡易梱包対応', checked: false }
+          { id: 'bag-1', name: '配達バッグ（保冷・保温バッグ）', category: '配達バッグ・緩衝材', note: 'ファスナー・内側の清潔さを確認', checked: false, required: true },
+          { id: 'bag-2', name: '仕切り板・ドリンクホルダー・緩衝材', category: '配達バッグ・緩衝材', note: '汁漏れ・転倒防止の準備', checked: false, required: true },
+          { id: 'gad-1', name: 'スマートフォン本体', category: 'ガジェット', note: '通知・GPS・画面明るさ確認', checked: false, required: true },
+          { id: 'gad-2', name: 'モバイルバッテリー＆充電ケーブル', category: 'ガジェット', note: '満充電・ケーブル断線チェック', checked: false, required: true },
+          { id: 'gad-3', name: 'スマホホルダー', category: 'ガジェット', note: 'マウントの緩み・脱落防止確認', checked: false, required: true },
+          { id: 'wear-1', name: '稼働用ウエア・防寒/防風ジャケット', category: 'ウエア類', note: '気温・走行風に合わせて調整', checked: false, required: true },
+          { id: 'wear-2', name: '動きやすい靴・グローブ', category: 'ウエア類', note: 'ペダル・ブレーキ操作しやすさ確認', checked: false, required: true },
+          { id: 'veh-1', name: '運転免許証・自賠責・任意保険証', category: '車両・安全', note: '書類・カード携帯忘れ厳禁', checked: false, required: true },
+          { id: 'veh-2', name: '車両キー・燃料/バッテリー残量', category: '車両・安全', note: '稼働開始前の残量・灯火確認', checked: false, required: true },
+          { id: 'veh-3', name: 'ヘルメット・反射/安全装備', category: '車両・安全', note: 'あご紐・視認性チェック', checked: false, required: true },
+          { id: 'rain-1', name: 'レインウエア上下・防水シューズカバー', category: '雨天・悪天候稼働用', note: '雨天・急な天候変化に備える', checked: false, required: false },
+          { id: 'rain-2', name: 'スマホ防水カバー・バッグレインカバー', category: '雨天・悪天候稼働用', note: '浸水・雨滴誤タップ防止', checked: false, required: false },
+          { id: 'cash-1', name: 'お釣り用現金・コインケース', category: '現金稼働用', note: '千円札・小銭の枚数を事前確認', checked: false, required: false },
+          { id: 'oth-1', name: '予備ポリ袋・ウェットティッシュ', category: 'その他', note: 'こぼれ・汚れ・簡易梱包対応', checked: false, required: false }
         ];
       }
 
@@ -1316,7 +1368,8 @@
             name,
             category: normalizeCategory(raw.category),
             note: String(raw.note || '').trim(),
-            checked: Boolean(raw.checked)
+            checked: Boolean(raw.checked),
+            required: Boolean(raw.required)
           });
         }
 
@@ -1614,6 +1667,7 @@
         const openBtn = document.getElementById('openAddItemBtn');
         const formCard = document.getElementById('addItemFormCard');
         const nameInput = document.getElementById('newItemNameInput');
+        const reqCheckbox = document.getElementById('newItemRequiredCheckbox');
         if (!openBtn || !formCard) return;
 
         openBtn.classList.toggle('hidden', isOpen);
@@ -1622,6 +1676,7 @@
 
         if (isOpen) {
           populateAddItemCategorySelect();
+          if (reqCheckbox) reqCheckbox.checked = false;
           if (nameInput) {
             setTimeout(() => nameInput.focus(), 20);
           }
@@ -1631,6 +1686,7 @@
       function handleAddNewItem() {
         const nameInput = document.getElementById('newItemNameInput');
         const catSelect = document.getElementById('newItemCategorySelect');
+        const reqCheckbox = document.getElementById('newItemRequiredCheckbox');
         if (!nameInput || !catSelect) return;
 
         const name = String(nameInput.value || '').trim();
@@ -1646,11 +1702,13 @@
           name,
           category,
           note: '',
-          checked: false
+          checked: false,
+          required: Boolean(reqCheckbox && reqCheckbox.checked)
         };
 
         state.items.push(newItem);
         nameInput.value = '';
+        if (reqCheckbox) reqCheckbox.checked = false;
         saveState();
         renderProgress();
         renderChecklist();
@@ -1786,6 +1844,12 @@
             badge.textContent = itemCat;
 
             titleRow.appendChild(nameSpan);
+            if (item.required) {
+              const reqBadge = document.createElement('span');
+              reqBadge.className = 'req-badge';
+              reqBadge.textContent = '必須';
+              titleRow.appendChild(reqBadge);
+            }
             titleRow.appendChild(badge);
             body.appendChild(titleRow);
 
@@ -2070,11 +2134,15 @@
         const nameInput = document.getElementById('editChecklistNameInput');
         const catSelect = document.getElementById('editChecklistCategorySelect');
         const noteInput = document.getElementById('editChecklistNoteInput');
+        const reqCheckbox = document.getElementById('editChecklistRequiredCheckbox');
         if (!nameInput || !catSelect || !noteInput) return;
 
         editingTargetId = target.id;
         nameInput.value = target.name;
         noteInput.value = target.note || '';
+        if (reqCheckbox) {
+          reqCheckbox.checked = Boolean(target.required);
+        }
 
         catSelect.innerHTML = '';
         CATEGORIES.forEach(cat => {
@@ -2163,6 +2231,7 @@
         const editNameInput = document.getElementById('editChecklistNameInput');
         const editCatSelect = document.getElementById('editChecklistCategorySelect');
         const editNoteInput = document.getElementById('editChecklistNoteInput');
+        const editReqCheckbox = document.getElementById('editChecklistRequiredCheckbox');
 
         const commitChecklistEdit = () => {
           if (!editNameInput || !editingTargetId) return;
@@ -2178,7 +2247,8 @@
           const prevSnapshot = {
             name: target.name,
             category: target.category,
-            note: target.note
+            note: target.note,
+            required: Boolean(target.required)
           };
 
           target.name = nextName;
@@ -2188,6 +2258,9 @@
           if (editNoteInput) {
             target.note = String(editNoteInput.value || '').trim();
           }
+          if (editReqCheckbox) {
+            target.required = Boolean(editReqCheckbox.checked);
+          }
 
           saveState();
           renderChecklist();
@@ -2196,6 +2269,7 @@
             target.name = prevSnapshot.name;
             target.category = prevSnapshot.category;
             target.note = prevSnapshot.note;
+            target.required = prevSnapshot.required;
             saveState();
             renderChecklist();
           });
