@@ -849,64 +849,128 @@
         padding: 16px;
       }
     }
-
-    .modal-panel {
-      width: 100%;
-      max-width: 480px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px 24px 0 0;
-      padding: 16px;
-      box-shadow: var(--shadow-md);
+    /* Compact Add-Item Bar (Collapsible & Unobtrusive) */
+    .add-item-wrapper {
       display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
-    @media (min-width: 640px) {
-      .modal-panel {
-        border-radius: 24px;
+    .add-item-toggle-btn {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .add-item-toggle-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .add-item-card {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: addFormReveal 0.16s ease-out;
+    }
+
+    @keyframes addFormReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
 
-    .modal-header {
+    .add-item-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
       gap: 6px;
     }
 
-    .field-label {
+    .add-item-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .add-item-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .add-item-select {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
+      outline: none;
+    }
+
+    .add-item-select:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .add-item-submit {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .add-item-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       color: var(--text-muted);
-    }
-
-    .setting-row {
-      display: flex;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .json-actions {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+    .add-item-close-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
     }
   </style>
 </head>
@@ -997,6 +1061,24 @@
     <!-- 8 Category Filter Chips (2 rows x 4 columns) -->
     <section aria-label="カテゴリフィルター">
       <div id="filterChipBar" class="chip-scroll"></div>
+    </section>
+
+    <!-- Collapsible Add-Item Section (Slim toggle by default) -->
+    <section class="add-item-wrapper" aria-label="チェックリスト項目を追加">
+      <button id="openAddItemBtn" type="button" class="add-item-toggle-btn" aria-expanded="false" aria-controls="addItemFormCard">
+        <span>＋ 項目を追加</span>
+      </button>
+
+      <div id="addItemFormCard" class="card add-item-card hidden">
+        <div class="add-item-row">
+          <input id="newItemNameInput" type="text" class="add-item-input" placeholder="新しい持ち物を入力..." aria-label="新しい持ち物名">
+          <button id="closeAddItemBtn" type="button" class="add-item-close-btn" aria-label="追加フォームを閉じる" title="閉じる">✕</button>
+        </div>
+        <div class="add-item-row">
+          <select id="newItemCategorySelect" class="add-item-select" aria-label="カテゴリ選択"></select>
+          <button id="addNewItemBtn" type="button" class="add-item-submit">追加</button>
+        </div>
+      </div>
     </section>
 
     <!-- List Meta -->
@@ -1493,6 +1575,10 @@
 
             btn.addEventListener('click', () => {
               state.selectedFilter = label;
+              const newCatSelect = document.getElementById('newItemCategorySelect');
+              if (newCatSelect && CATEGORIES.includes(label)) {
+                newCatSelect.value = label;
+              }
               saveState();
               renderFilterChips();
               renderChecklist();
@@ -1500,6 +1586,81 @@
             bar.appendChild(btn);
           });
         } catch (err) {}
+      }
+
+      function populateAddItemCategorySelect() {
+        try {
+          const select = document.getElementById('newItemCategorySelect');
+          if (!select) return;
+          const prev = select.value;
+          select.innerHTML = '';
+          CATEGORIES.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            select.appendChild(opt);
+          });
+          if (CATEGORIES.includes(state.selectedFilter)) {
+            select.value = state.selectedFilter;
+          } else if (CATEGORIES.includes(prev)) {
+            select.value = prev;
+          } else {
+            select.value = CATEGORIES[0];
+          }
+        } catch (err) {}
+      }
+
+      function setAddItemFormOpen(isOpen) {
+        const openBtn = document.getElementById('openAddItemBtn');
+        const formCard = document.getElementById('addItemFormCard');
+        const nameInput = document.getElementById('newItemNameInput');
+        if (!openBtn || !formCard) return;
+
+        openBtn.classList.toggle('hidden', isOpen);
+        openBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+        formCard.classList.toggle('hidden', !isOpen);
+
+        if (isOpen) {
+          populateAddItemCategorySelect();
+          if (nameInput) {
+            setTimeout(() => nameInput.focus(), 20);
+          }
+        }
+      }
+
+      function handleAddNewItem() {
+        const nameInput = document.getElementById('newItemNameInput');
+        const catSelect = document.getElementById('newItemCategorySelect');
+        if (!nameInput || !catSelect) return;
+
+        const name = String(nameInput.value || '').trim();
+        if (!name) {
+          showSnackbar('項目名を入力してください');
+          nameInput.focus();
+          return;
+        }
+
+        const category = normalizeCategory(catSelect.value);
+        const newItem = {
+          id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          category,
+          note: '',
+          checked: false
+        };
+
+        state.items.push(newItem);
+        nameInput.value = '';
+        saveState();
+        renderProgress();
+        renderChecklist();
+        setAddItemFormOpen(false);
+        showSnackbar(`「${name}」を追加しました`, () => {
+          state.items = state.items.filter(it => it.id !== newItem.id);
+          saveState();
+          renderProgress();
+          renderChecklist();
+        });
       }
 
       function getVisibleItems() {
@@ -2106,6 +2267,38 @@
           resetBtn.addEventListener('click', resetAllChecksWithUndo);
         }
 
+        const openAddItemBtn = document.getElementById('openAddItemBtn');
+        if (openAddItemBtn) {
+          openAddItemBtn.addEventListener('click', () => {
+            setAddItemFormOpen(true);
+          });
+        }
+
+        const closeAddItemBtn = document.getElementById('closeAddItemBtn');
+        if (closeAddItemBtn) {
+          closeAddItemBtn.addEventListener('click', () => {
+            setAddItemFormOpen(false);
+          });
+        }
+
+        const addNewItemBtn = document.getElementById('addNewItemBtn');
+        if (addNewItemBtn) {
+          addNewItemBtn.addEventListener('click', handleAddNewItem);
+        }
+
+        const newItemNameInput = document.getElementById('newItemNameInput');
+        if (newItemNameInput) {
+          newItemNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleAddNewItem();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              setAddItemFormOpen(false);
+            }
+          });
+        }
+
         const undoBtn = document.getElementById('snackbarUndoBtn');
         if (undoBtn) {
           undoBtn.addEventListener('click', () => {
@@ -2253,6 +2446,7 @@
         loadState();
         applyTheme();
         updateDynamicManifest();
+        populateAddItemCategorySelect();
         bindEvents();
         renderHeaderAndWeatherToggle();
         renderProgress();
